@@ -74,4 +74,8 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') watch(1);
   });
+  // Home Assistant restarted or the connection came back: the sidebar may have been rebuilt without a page reload
+  window.addEventListener('connection-status', (ev) => {
+    if (ev.detail === 'connected') setTimeout(() => watch(20), 1000);
+  });
 })();
