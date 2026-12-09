@@ -13,33 +13,65 @@
   window.customIconsets = window.customIconsets || {};
   window.customIconsets.ent_one = async (name) => ({ path: icons[name] || PANDA });
 
-  // Home Assistant draws an icon whose set is not registered yet as a legacy <iron-icon>, and that ha-icon keeps the
-  // legacy mode for good (the flag is only cleared for MDI icons): a sidebar drawn before this module ran — the first
-  // load of a page, the module not cached yet — showed the emblem blank until the page was reloaded. Those icons are
-  // reset and drawn again: at once, then every 250 ms until the sidebar has drawn the entry (up to 15 s).
+  // Home Assistant draws an icon whose set is not registered yet as a legacy <iron-icon> (blank), and ha-icon keeps
+  // that legacy mode for good: the flag is only cleared for MDI icons, so even a later redraw stays blank. A sidebar
+  // drawn before this module ran (first load, app resumed, panel added while the page was open) showed no emblem until
+  // the page was reloaded. Two fixes: ha-icon clears the flag itself whenever the icon's set is known (patched once,
+  // shared with the other icon sets), and the sidebar's icons stuck in legacy mode are drawn again — once evaluated
+  // (updateComplete), each time the sidebar rebuilds its items, and when the page comes back to the foreground.
   const PREFIX = 'ent_one:';
-  const redraw = (root, depth = 0) => {
-    if (!root || depth > 8) return 0;
-    let found = 0;
-    for (const el of root.querySelectorAll('*')) {
-      if (el.localName === 'ha-icon' && String(el.icon || '').startsWith(PREFIX)) {
-        found += 1;
-        if (el._legacy) {
-          const icon = el.icon;
-          el._legacy = false;
-          el.icon = '';
-          requestAnimationFrame(() => {
-            el.icon = icon;
-          });
-        }
-      }
-      if (el.shadowRoot) found += redraw(el.shadowRoot, depth + 1);
+  customElements.whenDefined('ha-icon').then(() => {
+    const proto = customElements.get('ha-icon')?.prototype;
+    if (!proto || proto.__customIconsLegacyFix || typeof proto._loadIcon !== 'function') return;
+    proto.__customIconsLegacyFix = true;
+    const load = proto._loadIcon;
+    proto._loadIcon = function (...args) {
+      const prefix = String(this.icon || '').split(':')[0];
+      if (prefix && window.customIcons?.[prefix]) this._legacy = false;
+      return load.apply(this, args);
+    };
+  });
+  const fix = async (el) => {
+    await el.updateComplete;
+    if (!el._legacy || !String(el.icon || '').startsWith(PREFIX)) return;
+    const icon = el.icon;
+    el._legacy = false;
+    el.icon = '';
+    requestAnimationFrame(() => {
+      el.icon = icon;
+    });
+  };
+  const fixAll = (root) => {
+    for (const el of root?.querySelectorAll('ha-icon') || []) {
+      if (String(el.icon || '').startsWith(PREFIX)) fix(el);
     }
-    return found;
   };
-  const redrawSoon = (tries = 60) => {
-    if (redraw(document.querySelector('home-assistant')?.shadowRoot) || tries <= 1) return;
-    setTimeout(() => redrawSoon(tries - 1), 250);
+  const sidebarRoot = () =>
+    document
+      .querySelector('home-assistant')
+      ?.shadowRoot?.querySelector('home-assistant-main')
+      ?.shadowRoot?.querySelector('ha-sidebar')?.shadowRoot;
+  // Until the sidebar exists (every 250 ms, up to 60 s), then for good: its icons fixed now and whenever it changes.
+  const watch = (tries = 240) => {
+    const root = sidebarRoot();
+    if (!root) {
+      if (tries > 1) setTimeout(() => watch(tries - 1), 250);
+      return;
+    }
+    fixAll(root);
+    if (root.__ent_oneIconWatch) return;
+    root.__ent_oneIconWatch = true;
+    let queued = 0;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = requestAnimationFrame(() => {
+        queued = 0;
+        fixAll(root);
+      });
+    }).observe(root, { childList: true, subtree: true });
   };
-  redrawSoon();
+  watch();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') watch(1);
+  });
 })();
