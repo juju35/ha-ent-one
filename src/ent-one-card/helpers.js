@@ -540,20 +540,22 @@ export function entOneItemStyles(accent) {
     '.att-pdf iframe { display: block; width: 100%; height: 70vh; border: 0; background: #fff; }',
     '.att-img:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }',
     '.files { display: flex; flex-wrap: wrap; gap: 6px; }',
-    '.file { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 12px; padding: 3px 10px 3px 6px; border-radius: 12px;' +
-      ' border: 1px solid var(--divider-color, rgba(0,0,0,.2)); color: var(--primary-text-color); --mdc-icon-size: 16px; }',
+    '.file { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 13px; font-weight: 500; padding: 2.5px 10px 2.5px 6px; border-radius: 18px;' +
+      ' box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); --mdc-icon-size: 16px; }',
     '.file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
     '.file ha-icon { color: ' + accent + '; flex: none; }',
-    '.file:hover { background: color-mix(in srgb, ' + accent + ' 10%, transparent); }',
+    '.file:hover { background: color-mix(in srgb, ' + accent + ' 8%, transparent); border-color: color-mix(in srgb, ' + accent + ' 40%, transparent); }',
     '.file:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }',
     '.muted { color: var(--secondary-text-color); }',
     '@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }',
     '.hw.done .check { color: var(--success-color, #43a047); }',
     '.check:focus-visible, .act:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }',
-    // Outlined, never filled (card convention): accent text on an accent hairline.
-    '.act { flex: none; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; padding: 3px 10px; border-radius: 10px; background: transparent;' +
-      ' color: color-mix(in srgb, ' + accent + ' 60%, var(--primary-text-color)); border: 1px solid color-mix(in srgb, ' + accent + ' 50%, transparent); }',
-    '.act:hover { background: color-mix(in srgb, ' + accent + ' 10%, transparent); }',
+    // No filled button (ha-* charter): an outline on a see-through face; the main action of a block (.primary: confirm,
+    // save, sign in the reading pane) with an accent outline and text mixed with the accent.
+    '.act { flex: none; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; padding: 2.5px 10px; border-radius: 18px; box-sizing: border-box; background: transparent;' +
+      ' color: var(--primary-text-color); border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }',
+    '.act:not(:disabled):hover { background: color-mix(in srgb, ' + accent + ' 8%, transparent); border-color: color-mix(in srgb, ' + accent + ' 40%, transparent); }',
+    '.act.primary { border-color: color-mix(in srgb, ' + accent + ' 60%, transparent); color: color-mix(in srgb, ' + accent + ' 40%, var(--primary-text-color)); }',
     '.act:disabled { opacity: .6; cursor: default; }',
     '.chip { flex: none; font-size: 11px; font-weight: 500; border-radius: 12px; padding: 2px 8px; white-space: nowrap;' +
       ' color: color-mix(in srgb, ' + accent + ' 55%, var(--primary-text-color)); background: color-mix(in srgb, ' + accent + ' 15%, transparent); }',

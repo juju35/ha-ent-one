@@ -66,4 +66,4 @@ export function pickerDefine(tag, Card, options) {
   return customElements.define(tag, lazy, options);
 }
 
-export var ENT_ONE_CARD_VERSION = '1.7.10';
+export var ENT_ONE_CARD_VERSION = '1.7.11';

@@ -69,11 +69,14 @@ export class EntOneCardEditor extends HTMLElement {
       this._form.addEventListener('value-changed', this._valueChanged.bind(this));
       this.appendChild(this._form);
     }
-    var lang = entOneLang(this._hass, this._config);
-    if (lang !== this._lang) {
-      this._lang = lang;
-      var t = entOneT(this._hass, this._config);
-      this._form.schema = entOneEditorSchema(t);
+    // The schema and the field names follow the language and its texts: set again once the language's translations
+    // have loaded after a first render in English (scripts/i18n-split.mjs), not only when the language changes.
+    var t = entOneT(this._hass, this._config);
+    var schema = entOneEditorSchema(t);
+    var key = JSON.stringify([entOneLang(this._hass, this._config), schema, Object.values(ENT_ONE_EDITOR_KEYS).map((k) => t[k])]);
+    if (key !== this._schemaKey) {
+      this._schemaKey = key;
+      this._form.schema = schema;
       this._form.computeLabel = (field) => t[ENT_ONE_EDITOR_KEYS[field.name]] || field.name;
     }
     this._form.hass = this._hass;
