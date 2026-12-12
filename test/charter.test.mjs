@@ -6,7 +6,7 @@ import { bundle } from '../scripts/bundle.mjs';
 
 const css = bundle('src/ent-one-card/index.js') + bundle('src/ent-one-panel/index.js');
 // The declarations of every CSS rule of the frontend with this exact selector.
-const rules = (sel) => [...css.matchAll(new RegExp(`(?:^|['"\\s}])${sel.replace(/[.()[\]=":]/g, '\\$&')} ?\\{([^}]*)\\}`, 'g'))].map((m) => m[1]);
+const rules = (sel) => [...css.matchAll(new RegExp(`(?:^|['"\\s}])${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} ?\\{([^}]*)\\}`, 'g'))].map((m) => m[1]);
 const rule = (sel) => rules(sel).join(';');
 
 test('charter: no filled button', () => {
