@@ -319,7 +319,7 @@ export class EntOneCard extends HTMLElement {
       '<div class="popup-text">' + entOneEsc(entOneFormat(t.sign_text, { title: w.title || '—', child: w.child || '' })) + '</div>' +
       (w.text ? '<div class="item-text quote">' + entOneEsc(w.text) + '</div>' : '') +
       '<div class="popup-actions"><button class="act ghost" data-action="cancel">' + entOneEsc(t.cancel) + '</button>' +
-      '<button class="act" data-action="confirm"' + (this._confirm.busy ? ' disabled' : '') + '>' + entOneEsc(this._confirm.busy ? t.signing : t.confirm) + '</button></div>');
+      '<button class="act primary" data-action="confirm"' + (this._confirm.busy ? ' disabled' : '') + '>' + entOneEsc(this._confirm.busy ? t.signing : t.confirm) + '</button></div>');
   }
 
   _renderTiles(t, data) {
@@ -546,7 +546,7 @@ export class EntOneCard extends HTMLElement {
       '@container eo-card (max-width: 200px) { .title-row .status { padding: 4px; } .status-text { display: none; } }',
       '.pad { padding: 4px 16px; }',
       '.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px; }',
-      '.tile { all: unset; box-sizing: border-box; cursor: pointer; display: block; min-width: 0; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }',
+      '.tile { all: unset; box-sizing: border-box; cursor: pointer; display: block; min-width: 0; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }',
       '.tile:hover { background: color-mix(in srgb, var(--primary-text-color) 9%, transparent); }',
       '.tile:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }',
       '.tile.hot:hover { background: color-mix(in srgb, ' + A + ' 20%, transparent); }',
@@ -565,7 +565,6 @@ export class EntOneCard extends HTMLElement {
       '.popup-text { font-size: 13px; color: var(--secondary-text-color); margin-top: 2px; }',
       '.quote { max-height: 8em; overflow: auto; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }',
       '.popup-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }',
-      '.act.ghost { color: var(--secondary-text-color); border-color: var(--divider-color, rgba(0,0,0,.2)); }',
       ':host([mini])::before { grid-template-columns: minmax(0, 260px); }',
       '.header { position: relative; }',
       '.header:has(> .detail) { padding-right: 34px; }',

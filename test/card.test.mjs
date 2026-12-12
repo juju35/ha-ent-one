@@ -20,7 +20,7 @@ const context = {
   Intl,
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.e = { entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard };`, context);
+vm.runInContext(`${source}\nthis.e = { entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard, EntOneCardEditor };`, context);
 const E = context.e;
 
 const sensor = (id, state, attrs) => ({ entity_id: id, state: String(state), attributes: { config_entry_id: 'abc', stale: [], ...attrs } });
@@ -388,4 +388,30 @@ test('only administrators can tick homework (the server refuses the others)', ()
   assert.doesNotMatch(E.entOneHomeworkRow(h, t, 'en', { canEdit: true }), /data-action="homework"[^>]*disabled/);
   assert.doesNotMatch(E.entOneHomeworkRow(h, t, 'en', {}), /data-action="homework"[^>]*disabled/);
   assert.match(E.entOneHomeworkRow(h, t, 'en', { canEdit: E.entOneCanSign({ user: { is_admin: false } }) }), /data-action="homework"[^>]*disabled/);
+});
+
+test("visual editor: schema and labels set again once the language's translations are in", () => {
+  let form;
+  context.document.createElement = (tag) => (form = { tag, addEventListener() {} });
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...E.EntOneI18n.fr };
+  for (const k of Object.keys(fr)) E.EntOneI18n.fr[k] = E.EntOneI18n.en[k];
+  try {
+    const ed = new E.EntOneCardEditor();
+    ed.appendChild = () => {};
+    const config = { type: 'custom:ent-one-card', language: 'fr' };
+    ed.setConfig(config);
+    ed.hass = { language: 'en', locale: { language: 'en' } };
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: 'language' }), E.EntOneI18n.en.editor_language);
+    Object.assign(E.EntOneI18n.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.ok(JSON.stringify(form.schema).includes(JSON.stringify(fr.editor_lang_auto)));
+    assert.equal(form.computeLabel({ name: 'language' }), fr.editor_language);
+  } finally {
+    Object.assign(E.EntOneI18n.fr, fr);
+    delete context.document.createElement;
+  }
 });

@@ -525,7 +525,7 @@ export class EntOnePanel extends HTMLElement {
       var side = sel.signed
         ? '<span class="chip ok">' + E.esc(t.signed) + '</span>'
         : canSign
-          ? '<button class="act" data-action="sign" data-id="' + E.esc(sel.id) + '" data-child="' + E.esc(sel.child_id) + '">' + E.esc(t.sign) + '</button>'
+          ? '<button class="act primary" data-action="sign" data-id="' + E.esc(sel.id) + '" data-child="' + E.esc(sel.child_id) + '">' + E.esc(t.sign) + '</button>'
           : '<span class="chip">' + E.esc(t.tile_words) + '</span>';
       reader = this._readerHead(sel.title || sel.category || '—', [sel.child, sel.author, this._when(sel.date, t, locale)].filter(Boolean).join(' · '), side) +
         (sel.text ? '<div class="rbody">' + E.esc(sel.text) + '</div>' : '') + E.files(sel.attachments, t, data.entryId, true);
@@ -603,7 +603,7 @@ export class EntOnePanel extends HTMLElement {
     return '<div class="popup"><div class="popup-title">' + E.esc(t.sign_title) + '</div>' +
       '<div class="popup-text">' + E.esc(E.format(t.sign_text, { title: w.title || '—', child: w.child || '' })) + '</div>' +
       '<div class="popup-actions"><button class="act ghost" data-action="cancel">' + E.esc(t.cancel) + '</button>' +
-      '<button class="act" data-action="confirm"' + (this._confirm.busy ? ' disabled' : '') + '>' + E.esc(this._confirm.busy ? t.signing : t.confirm) + '</button></div></div>';
+      '<button class="act primary" data-action="confirm"' + (this._confirm.busy ? ' disabled' : '') + '>' + E.esc(this._confirm.busy ? t.signing : t.confirm) + '</button></div></div>';
   }
 
   _renderSettings(content, t) {
@@ -638,7 +638,7 @@ export class EntOnePanel extends HTMLElement {
     content.innerHTML = '<div class="page">' + (s.admin ? '' : '<div class="empty">' + E.esc(t.admin_only) + '</div>') +
       s.accounts.map((acc) => this._box(acc.title,
         (acc.url ? '<div class="url">' + E.esc(acc.url) + '</div>' : '') + '<div class="form" data-entry="' + E.esc(acc.entry_id) + '"></div>' +
-        (s.admin ? '<div class="popup-actions"><span class="msg"></span><button class="act" data-action="save" data-entry="' + E.esc(acc.entry_id) + '">' + E.esc(t.save) + '</button></div>' : ''),
+        (s.admin ? '<div class="popup-actions"><span class="msg"></span><button class="act primary" data-action="save" data-entry="' + E.esc(acc.entry_id) + '">' + E.esc(t.save) + '</button></div>' : ''),
         true)).join('') + '</div>';
     var labels = { scan_interval: t.settings_scan, homework_days: t.settings_days, notify_services: t.settings_notify, show_panel: t.settings_panel, panel_tabs: t.settings_tabs, hide_header: t.settings_hide_header };
     var helpers = { scan_interval: t.settings_scan_hint, notify_services: t.settings_notify_hint, hide_header: t.settings_hide_header_hint };
@@ -940,7 +940,7 @@ export class EntOnePanel extends HTMLElement {
       '.wday:focus-visible { outline: 2px solid var(--primary-color); }',
       // Tiles of the chart: neutral surface, round tinted pastille with the count as badge, name + coloured state line.
       '.tiles { display: grid; gap: 12px; }',
-      '.tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 12px;' +
+      '.tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 10px;' +
         ' background: var(--card-background-color, #fff); border: 1px solid var(--divider-color, #e0e0e0); --c: #8a96a3; }',
       '.tile:not(.static):hover { border-color: color-mix(in srgb, var(--c) 55%, var(--divider-color, #e0e0e0)); }',
       '.tile:focus-visible { outline: 2px solid var(--primary-color); }',
@@ -965,15 +965,15 @@ export class EntOnePanel extends HTMLElement {
       '.bar span { display: block; height: 100%; border-radius: 2px; background: #f5a623; }',
       '.day.full .bar span { background: var(--success-color, #43a047); }',
       '.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }',
-      '.filter { all: unset; cursor: pointer; font-size: 13px; padding: 4px 12px; border-radius: 14px; border: 1px solid var(--divider-color, #e0e0e0); color: var(--secondary-text-color); }',
-      '.filter.on { color: color-mix(in srgb, ' + A + ' 60%, var(--primary-text-color)); border-color: color-mix(in srgb, ' + A + ' 50%, transparent); background: color-mix(in srgb, ' + A + ' 10%, transparent); }',
+      '.filter { all: unset; cursor: pointer; font-size: 13px; font-weight: 500; padding: 4px 12px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--secondary-text-color); }',
+      '.filter:hover { background: color-mix(in srgb, ' + A + ' 8%, transparent); border-color: color-mix(in srgb, ' + A + ' 40%, transparent); }',
+      '.filter.on { color: color-mix(in srgb, ' + A + ' 40%, var(--primary-text-color)); border-color: color-mix(in srgb, ' + A + ' 60%, transparent); }',
       '.toggle { margin-left: auto; font-size: 13px; color: var(--secondary-text-color); display: flex; align-items: center; gap: 6px; }',
       '.item-title { white-space: normal; }',
       '.popup { padding: 12px 16px; border-radius: 12px; border: 1px solid color-mix(in srgb, ' + A + ' 40%, transparent); background: color-mix(in srgb, ' + A + ' 6%, var(--card-background-color, #fff)); }',
       '.popup-title { font-weight: 500; }',
       '.popup-text { font-size: 13px; color: var(--secondary-text-color); margin-top: 2px; }',
       '.popup-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 8px; }',
-      '.act.ghost { color: var(--secondary-text-color); border-color: var(--divider-color, rgba(0,0,0,.2)); }',
       '.errbar { padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--error-color, #db4437) 10%, transparent); }',
       '.url { font-size: 12px; color: var(--secondary-text-color); margin-bottom: 8px; }',
       '.msg { font-size: 13px; margin-right: auto; }',
