@@ -492,7 +492,7 @@ def test_all_day_end() -> None:
 
 async def test_panel_uses_the_panda_icon_set(hass: HomeAssistant, api, entry, stub_frontend) -> None:
     await _setup(hass, entry)
-    assert hass.data[frontend.DATA_PANELS][PANEL_URL_PATH].sidebar_icon == "ent_one:panda"
+    assert hass.data[frontend.DATA_PANELS][PANEL_URL_PATH].sidebar_icon == "mdi:notebook-edit"
     assert any("/ent_one_static/ent-one-icons.js?v=" in str(c.args[1]) for c in stub_frontend.call_args_list)
     # The sidebar badge module is loaded on every page too.
     assert any("/ent_one_static/ent-one-badge.js?v=" in str(c.args[1]) for c in stub_frontend.call_args_list)

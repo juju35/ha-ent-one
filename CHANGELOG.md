@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 - 2026-12-13
+
+### Features
+- New icon, in the shared style of the ha-* integrations: a rounded tile in the colour of its family, a white pictogram that says what it does and a round badge for the detail (mdi:notebook-edit + mdi:message-text). The sidebar entry now shows `mdi:notebook-edit` (was `ent_one:panda`), the same pictogram as the icon.
+
 ## 1.7.11 - 2026-12-12
 
 ### Fixes
