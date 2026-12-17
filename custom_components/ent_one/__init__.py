@@ -51,7 +51,7 @@ from .const import (
     SERVICE_REFRESH,
     SERVICE_SIGN_WORD,
 )
-from .coordinator import EntConfigEntry, EntCoordinator
+from .coordinator import EntConfigEntry, EntCoordinator, school_title
 from .secret import SecretNotFoundError, async_credentials
 
 _LOGGER = logging.getLogger(__name__)
@@ -203,6 +203,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: EntConfigEntry) -> bool:
     coordinator = EntCoordinator(hass, entry, api)
     # Created during the entry setup, the session is detached by Home Assistant when the entry unloads.
     await coordinator.async_config_entry_first_refresh()
+    schools = coordinator.data.account.get("schools") or []
+    if len(schools) > 1 and entry.title == f"ENT ONE · {schools[0]}":
+        hass.config_entries.async_update_entry(entry, title=school_title(schools))
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))

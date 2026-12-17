@@ -45,6 +45,7 @@ from .const import (
     MIN_SCAN_INTERVAL,
     PANEL_TABS,
 )
+from .coordinator import school_title, unique_names
 from .secret import SecretNotFoundError, async_credentials
 
 PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -135,9 +136,9 @@ class EntConfigFlow(ConfigFlow, domain=DOMAIN):
                 if info is not None:
                     await self.async_set_unique_id(f"{urlsplit(url).netloc}_{info['userId']}")
                     self._abort_if_unique_id_configured()
-                    schools = [s for s in info.get("structureNames") or [] if s]
+                    schools = unique_names(info.get("structureNames"))
                     return self.async_create_entry(
-                        title=f"ENT ONE · {schools[0]}" if schools else "ENT ONE",
+                        title=school_title(schools),
                         data={CONF_URL: url, **secret},
                     )
                 errors["base"] = error or "cannot_connect"

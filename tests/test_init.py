@@ -768,3 +768,77 @@ async def test_reconfigure_refused_and_options(hass: HomeAssistant, api, entry) 
     assert done["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["homework_days"] == 60
     assert entry.options["show_panel"] is True
+
+
+async def test_multi_school_title_and_partial_unavailability(hass: HomeAssistant, api) -> None:
+    """Multi-school accounts list every school in the title and keep available children/blogs on 403/404."""
+
+    class MultiSchoolApi(FakeApi):
+        async def user_info(self) -> dict[str, Any]:
+            await self.login()
+            return {
+                "userId": "u2",
+                "username": "Parent",
+                "type": "PERSRELELEVE",
+                "structureNames": ["École Jean Moulin", "École Jean Jaurès", "École Jean Moulin"],
+                "classNames": None,
+                "children": {
+                    "c1": {"firstName": "Enfant A", "lastName": "Test"},
+                    "c2": {"firstName": "Enfant B", "lastName": "Test"},
+                },
+            }
+
+        async def words(self, child_id: str) -> list[dict[str, Any]]:
+            if child_id == "c2":
+                raise EntUnavailableError("HTTP 403 on /schoolbook/list/0/c2")
+            return list(self.words_list)
+
+        async def blogs(self) -> list[dict[str, Any]]:
+            return [
+                {"_id": "bl1", "title": "Blog A"},
+                {"_id": "bl2", "title": "Blog B"},
+                {"_id": "bl_trash", "title": "Corbeille", "trashed": True},
+            ]
+
+        async def blog_posts(self, blog_id: str) -> list[dict[str, Any]]:
+            if blog_id == "bl2":
+                raise EntUnavailableError("HTTP 403 on /blog/post/list/all/bl2")
+            if blog_id == "bl_trash":
+                raise AssertionError("trashed blog must not be fetched")
+            return await super().blog_posts(blog_id)
+
+    def factory(*args: Any) -> MultiSchoolApi:
+        api["api"] = MultiSchoolApi(*args)
+        return api["api"]
+
+    with (
+        patch("custom_components.ent_one.EntApi", side_effect=factory),
+        patch("custom_components.ent_one.config_flow.EntApi", side_effect=factory),
+    ):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+        with patch("custom_components.ent_one.async_setup_entry", return_value=True):
+            created = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {CONF_URL: URL, CONF_USERNAME: "parent", CONF_PASSWORD: "secret"}
+            )
+        assert created["title"] == "ENT ONE · École Jean Moulin · École Jean Jaurès"
+
+        # Existing single-school title from earlier versions is expanded on setup.
+        legacy = MockConfigEntry(
+            domain=DOMAIN,
+            title="ENT ONE · École Jean Moulin",
+            data={CONF_URL: URL, CONF_USERNAME: "parent", CONF_PASSWORD: "secret"},
+            unique_id="ent.example.fr_u2",
+        )
+        legacy.add_to_hass(hass)
+        await _setup(hass, legacy)
+
+    assert legacy.title == "ENT ONE · École Jean Moulin · École Jean Jaurès"
+    last = hass.states.get(_entity(hass, "sensor", "last_update"))
+    assert last.attributes["account"]["schools"] == ["École Jean Moulin", "École Jean Jaurès"]
+    assert [c["first_name"] for c in last.attributes["children"]] == ["Enfant A", "Enfant B"]
+    words = hass.states.get(_entity(hass, "sensor", "words_to_sign"))
+    assert words.state == "1"
+    assert "words" not in words.attributes["stale"]
+    blog = hass.states.get(_entity(hass, "sensor", "blog"))
+    assert blog.state == "1"
+    assert "blog" not in blog.attributes["stale"]

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 - 2026-12-17
+
+### Fixes
+- **Multi-school accounts**: list every school of the account in the integration title, card header, panel header and account picker instead of only the first one, expand existing truncated titles on setup, skip trashed blogs, and keep available children's liaison words, homework books, blogs and calendars when another child's or school's module returns HTTP 403/404.
+
 ## 1.8.0 - 2026-12-13
 
 ### Features
