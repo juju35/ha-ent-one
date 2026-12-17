@@ -1,7 +1,7 @@
 // ── ent-one-card ──────────────────────────────────────────────────────────────
 import { ENT_ONE_ACCENT, ENT_ONE_ICON } from "./header-icon.js";
 import { ENT_ONE_DEFAULTS } from "./i18n-helpers.js";
-import { entOneAccounts, entOneBlogRow, entOneCanSign, entOneData, entOneErrorText, entOneEsc, entOneEventRow, entOneFormat, entOneHomeworkRow, entOneHydrate, entOneInDialog, entOneItemStyles, entOneLoadMessage, entOneLocale, entOneMessageRow, entOneNewsRow, entOneOpenFile, entOneRefresh, entOneSetDone, entOneSetTimeFormat, entOneSign, entOneSortedHomework, entOneT, entOneTime, entOneUpcomingEvents, entOneWordRow } from "./helpers.js";
+import { entOneAccounts, entOneBlogRow, entOneCanSign, entOneData, entOneErrorText, entOneEsc, entOneEventRow, entOneFormat, entOneHomeworkRow, entOneHydrate, entOneInDialog, entOneItemStyles, entOneLoadMessage, entOneLocale, entOneMessageRow, entOneNewsRow, entOneOpenFile, entOneRefresh, entOneSchools, entOneSetDone, entOneSetTimeFormat, entOneSign, entOneSortedHomework, entOneT, entOneTime, entOneUpcomingEvents, entOneWordRow } from "./helpers.js";
 import { ENT_ONE_BANNER_STYLES, ENT_ONE_SCHOOL_PATH, entOneHeaderState, entOneIsNight, entOneSceneSvg, entOneTextWidth } from "./illustrated-header.js";
 
 export var entOneUid = 0;
@@ -251,7 +251,7 @@ export class EntOneCard extends HTMLElement {
   _renderHeader(t, data) {
     var c = this._config;
     var header = this._root.querySelector('[data-head]');
-    var title = c.title || (data?.account.schools?.[0]) || t.default_title;
+    var title = c.title || entOneSchools(data) || t.default_title;
     // The children's first names (or the classes of a staff account) say whose ENT this is.
     var who = '';
     if (data) {

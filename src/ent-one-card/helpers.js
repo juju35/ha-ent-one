@@ -85,6 +85,10 @@ export function entOneAccounts(hass) {
   return accounts;
 }
 
+export function entOneSchools(data) {
+  return (data?.account?.schools || []).filter(Boolean).join(' · ');
+}
+
 export function entOneData(hass, entryId) {
   var accounts = entOneAccounts(hass);
   var acc = entryId ? accounts[entryId] : accounts[Object.keys(accounts)[0]];
@@ -579,6 +583,7 @@ window.EntOne = {
   errorText: entOneErrorText,
   accounts: entOneAccounts,
   data: entOneData,
+  schools: entOneSchools,
   day: entOneDay,
   time: entOneTime,
   setTimeFormat: entOneSetTimeFormat,

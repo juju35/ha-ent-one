@@ -20,7 +20,7 @@ const context = {
   Intl,
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.e = { entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard, EntOneCardEditor };`, context);
+vm.runInContext(`${source}\nthis.e = { entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneSchools, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard, EntOneCardEditor };`, context);
 const E = context.e;
 
 const sensor = (id, state, attrs) => ({ entity_id: id, state: String(state), attributes: { config_entry_id: 'abc', stale: [], ...attrs } });
@@ -414,4 +414,11 @@ test("visual editor: schema and labels set again once the language's translation
     Object.assign(E.EntOneI18n.fr, fr);
     delete context.document.createElement;
   }
+});
+
+test('entOneSchools joins every school of a multi-school account', () => {
+  assert.equal(E.entOneSchools({ account: { schools: ['École Jean Moulin', 'École Jean Jaurès'] } }), 'École Jean Moulin · École Jean Jaurès');
+  assert.equal(E.entOneSchools({ account: { schools: ['', 'École Jules Ferry', null] } }), 'École Jules Ferry');
+  assert.equal(E.entOneSchools({ account: { schools: [] } }), '');
+  assert.equal(E.entOneSchools(null), '');
 });

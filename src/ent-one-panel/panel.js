@@ -265,7 +265,7 @@ export class EntOnePanel extends HTMLElement {
       ? '<select class="account" aria-label="' + E.esc(t.account) + '">' +
         ids.map((id) => {
           var d = E.data(this._hass, id);
-          var name = (d.account.schools?.[0]) || d.account.name || id;
+          var name = E.schools(d) || d.account.name || id;
           return '<option value="' + E.esc(id) + '"' + (id === (data?.entryId) ? ' selected' : '') + '>' + E.esc(name) + '</option>';
         }).join('') + '</select>'
       : '');
@@ -328,7 +328,7 @@ export class EntOnePanel extends HTMLElement {
     var st = B ? B.state(data, { show_messages: on('messages'), show_homework: on('homework'), show_words: on('words') }) : { status: 'idle', kind: 'done', unread: 0 };
     this._uid = this._uid || 'p' + Math.floor(Math.random() * 1e6);
     banner.querySelector('.scene').innerHTML = B ? B.scene(st, night, this._uid, false) : '';
-    var title = (data?.account.schools?.[0]) || t.default_title;
+    var title = E.schools(data) || t.default_title;
     var updated = data?.updated ? E.format(t.last_update, { time: this._time(data.updated) }) : '';
     var names = data ? data.children.map((ch) => ch.first_name).filter(Boolean) : [];
     var who = names.length ? names.join(' · ') : (data?.account.classes || []).join(', ');

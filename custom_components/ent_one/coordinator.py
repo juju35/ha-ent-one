@@ -6,6 +6,7 @@ import asyncio
 import logging
 import time
 from collections import OrderedDict
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -85,6 +86,17 @@ class EntData:
 
 def _str(value: Any) -> str:
     return "" if value is None else str(value)
+
+
+def unique_names(values: Any) -> list[str]:
+    """Non-empty names in order, without duplicates."""
+    return list(dict.fromkeys(str(v) for v in (values or ()) if v))
+
+
+def school_title(schools: Iterable[str]) -> str:
+    """Integration title from an account's schools."""
+    joined = " · ".join(s for s in schools if s)
+    return f"ENT ONE · {joined}" if joined else "ENT ONE"
 
 
 def _person(value: Any) -> str | None:
@@ -187,8 +199,8 @@ class EntCoordinator(DataUpdateCoordinator[EntData]):
                 "user_id": _str(info.get("userId")),
                 "name": info.get("username") or "",
                 "type": info.get("type") or "",
-                "schools": [s for s in info.get("structureNames") or [] if s],
-                "classes": [c for c in info.get("classNames") or [] if c],
+                "schools": unique_names(info.get("structureNames")),
+                "classes": unique_names(info.get("classNames")),
             },
             children={
                 _str(child_id): {
@@ -250,11 +262,35 @@ class EntCoordinator(DataUpdateCoordinator[EntData]):
             for m in inbox
         ]
 
+    async def _gather_available[T](
+        self, keys: Iterable[str], reader: Callable[[str], Awaitable[T]]
+    ) -> list[tuple[str, T]]:
+        """Run `reader` on each key, skipping items that are unavailable (403/404) unless every item is."""
+        items = list(keys)
+        if not items:
+            return []
+        results = await asyncio.gather(*(reader(k) for k in items), return_exceptions=True)
+        out: list[tuple[str, T]] = []
+        unavailable: EntUnavailableError | None = None
+        for key, result in zip(items, results, strict=True):
+            if isinstance(result, (EntAuthError, EntActionRequiredError)):
+                raise result
+            if isinstance(result, EntUnavailableError):
+                _LOGGER.debug("ENT item %s not available: %s", key, result)
+                unavailable = unavailable or result
+            elif isinstance(result, BaseException):
+                raise result
+            else:
+                out.append((key, result))
+        if not out and unavailable is not None:
+            raise unavailable
+        return out
+
     async def _read_words(self, data: EntData) -> None:
         me = data.account["user_id"]
         words: list[dict[str, Any]] = []
-        lists = await asyncio.gather(*(self.api.words(child_id) for child_id in data.children))
-        for (child_id, child), child_words in zip(data.children.items(), lists, strict=True):
+        for child_id, child_words in await self._gather_available(data.children, self.api.words):
+            child = data.children[child_id]
             for w in child_words:
                 acks = w.get("acknowledgments") or []
                 words.append(
@@ -287,7 +323,7 @@ class EntCoordinator(DataUpdateCoordinator[EntData]):
             due = any((when := day(d.get("date"))) and first <= when <= last for d in days)
             return content, (await self.api.homework_done(book_id) if due else set())
 
-        for book_id, (content, done) in zip(books, await asyncio.gather(*map(read_book, books)), strict=True):
+        for book_id, (content, done) in await self._gather_available(books, read_book):
             title = content.get("title") or books[book_id].get("title") or ""
             data.books[book_id] = title
             days = [d for d in content.get("data") or [] if isinstance(d, dict)]
@@ -327,11 +363,11 @@ class EntCoordinator(DataUpdateCoordinator[EntData]):
         ]
 
     async def _read_blog(self, data: EntData) -> None:
-        blogs = {_str(b.get("_id") or b.get("id")): b for b in await self.api.blogs()}
+        blogs = {_str(b.get("_id") or b.get("id")): b for b in await self.api.blogs() if not b.get("trashed")}
         blogs.pop("", None)
-        lists = await asyncio.gather(*(self.api.blog_posts(i) for i in blogs))
         posts: list[dict[str, Any]] = []
-        for (blog_id, blog), blog_posts in zip(blogs.items(), lists, strict=True):
+        for blog_id, blog_posts in await self._gather_available(blogs, self.api.blog_posts):
+            blog = blogs[blog_id]
             for b in blog_posts:
                 author = b.get("author") if isinstance(b.get("author"), dict) else {}
                 posts.append(
@@ -357,8 +393,8 @@ class EntCoordinator(DataUpdateCoordinator[EntData]):
         events: list[dict[str, Any]] = []
         calendars = {_str(c.get("_id") or c.get("id")): c for c in await self.api.calendars()}
         calendars.pop("", None)
-        lists = await asyncio.gather(*(self.api.calendar_events(i) for i in calendars))
-        for calendar, calendar_events in zip(calendars.values(), lists, strict=True):
+        for calendar_id, calendar_events in await self._gather_available(calendars, self.api.calendar_events):
+            calendar = calendars[calendar_id]
             for e in calendar_events:
                 start = e.get("startMoment") or e.get("start")
                 end = e.get("endMoment") or e.get("end") or start
