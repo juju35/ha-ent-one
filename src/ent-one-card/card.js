@@ -3,7 +3,7 @@ import { schoolNotice } from "../school.js";
 import { ENT_ONE_ACCENT, ENT_ONE_ICON } from "./header-icon.js";
 import { ENT_ONE_DEFAULTS } from "./i18n-helpers.js";
 import { entOneAccounts, entOneBlogRow, entOneCanSign, entOneData, entOneErrorText, entOneEsc, entOneEventRow, entOneFormat, entOneHomeworkRow, entOneHydrate, entOneInDialog, entOneItemStyles, entOneLoadMessage, entOneLocale, entOneMessageRow, entOneNewsRow, entOneOpenFile, entOneRefresh, entOneSchools, entOneSetDone, entOneSetTimeFormat, entOneSign, entOneSortedHomework, entOneT, entOneTime, entOneUpcomingEvents, entOneWordRow } from "./helpers.js";
-import { ENT_ONE_BANNER_STYLES, ENT_ONE_SCHOOL_PATH, entOneHeaderState, entOneIsNight, entOneSceneSvg, entOneTextWidth } from "./illustrated-header.js";
+import { ENT_ONE_BANNER_STYLES, ENT_ONE_SCHOOL_PATH, entOneHeaderState, entOneIsNight, entOneSceneSvg, entOneSubHtml, entOneTextWidth } from "./illustrated-header.js";
 
 export var entOneUid = 0;
 
@@ -87,18 +87,20 @@ export class EntOneCard extends HTMLElement {
     if (this._hass) this._render(true);
   }
 
-  _schoolNotice() {
-    schoolNotice(this);
+  // The school closure changed after the state update that asked for it.
+  _schoolRedraw() {
+    if (this._config) this._render(true);
   }
 
   set hass(hass) {
     var first = !this._hass;
     this._hass = hass;
-    this._schoolNotice();
+    var closure = this._closure;
+    schoolNotice(this);
     var data = entOneData(hass, this._config?.config_entry_id);
     var key = data ? data.states : null;
-    // Only redraw when one of the account's sensors changed.
-    var changed = first || !key !== !this._lastKey || (key?.some((st, i) => st !== this._lastKey[i]));
+    // Only redraw when one of the account's sensors, or the school closure, changed.
+    var changed = first || closure !== this._closure || !key !== !this._lastKey || (key?.some((st, i) => st !== this._lastKey[i]));
     if (changed) {
       this._lastKey = key;
       // A new successful update clears the error shown since the one before.
@@ -172,7 +174,6 @@ export class EntOneCard extends HTMLElement {
     if (this._root) return;
     this._root = this.attachShadow({ mode: 'open' });
     this._root.innerHTML = '<style>' + EntOneCard._styles() + '</style><ha-card><div class="header" data-head></div><div class="popup" hidden></div><div class="body"></div></ha-card>';
-    this._schoolNotice();
     var card = this._root.querySelector('ha-card');
     card.addEventListener('click', this._onClick.bind(this));
     card.addEventListener('keydown', (ev) => {
@@ -239,6 +240,8 @@ export class EntOneCard extends HTMLElement {
     if (!chip?.getBoundingClientRect) return;
     t.classList.remove('pill-below', 'pill-dot');
     var sub = t.querySelector('.sub');
+    // The school closure's subtitle keeps its own tooltip.
+    if (sub?.classList.contains('closed')) sub = null;
     sub?.removeAttribute('title');
     if (!chip.querySelector('.status-text')?.getClientRects().length) return;
     var avail = t.getBoundingClientRect().width;
@@ -288,7 +291,7 @@ export class EntOneCard extends HTMLElement {
     }
     var sub = this._error
       ? '<div class="sub error"><span>' + entOneEsc(this._error) + '</span><button class="dismiss" data-action="dismiss" aria-label="' + entOneEsc(t.close) + '" title="' + entOneEsc(t.close) + '"><ha-icon icon="mdi:close"></ha-icon></button></div>'
-      : who ? '<div class="sub">' + entOneEsc(who) + '</div>' : '';
+      : entOneSubHtml(who, this._closure, entOneEsc);
     if (c.illustration === false) {
       header.className = 'header';
       entOneMorph(header,
@@ -303,7 +306,7 @@ export class EntOneCard extends HTMLElement {
     var tools = buttons + this._detailButton(t);
     header.className = 'banner' + (entOneIsNight(this._hass, c) ? ' night' : '');
     entOneMorph(header,
-      entOneSceneSvg(st, header.classList.contains('night'), this._uid, !!tools) + '<div class="eo-ground"></div>' +
+      entOneSceneSvg({ ...st, closure: this._closure?.scene }, header.classList.contains('night'), this._uid, tools.split('<button').length - 1) + '<div class="eo-ground"></div>' +
       '<div class="htext"><div class="logo ' + st.status + '" title="' + entOneEsc(updated || title) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + ENT_ONE_SCHOOL_PATH + '"/></svg>' +
       '<span class="brand" aria-hidden="true">' + ENT_ONE_ICON + '</span></div>' +
       titles(sub) + '</div>' +
@@ -528,6 +531,7 @@ export class EntOneCard extends HTMLElement {
       '.titles.pill-dot .title-row .status { padding: 4px; } .titles.pill-dot .status-text { display: none; }',
       '.name { font-size: 16px; font-weight: 500; line-height: 1.25; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.sub { font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '.sub.closed { display: flex; } .sub.closed > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sub.closed > .who { flex: 0 9999 auto; margin-right: .3em; }',
       '.sub.error { display: flex; align-items: flex-start; gap: 4px; white-space: normal; color: color-mix(in srgb, var(--error-color, #db4437) 55%, var(--primary-text-color)); }',
       '.dismiss { all: unset; cursor: pointer; flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; --mdc-icon-size: 14px; }',
       '.dismiss:hover { background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); }',

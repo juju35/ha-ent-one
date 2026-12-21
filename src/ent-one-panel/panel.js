@@ -65,14 +65,18 @@ export class EntOnePanel extends HTMLElement {
     if (this._root) this._render();
   }
 
-  _schoolNotice() {
-    schoolNotice(this);
+  // The school closure changed after the state update that asked for it. On the settings tab only the header is drawn
+  // again: the whole page would wipe what is being typed.
+  _schoolRedraw() {
+    if (this._tab !== 'settings') this._render();
+    else if (this._shown && !this._root.host.hasAttribute('bare')) this._renderHeader(window.EntOne.t(this._hass), this._data, this._shown);
   }
 
   set hass(hass) {
     haPanelContrast(this, hass);
     this._hass = hass;
-    this._schoolNotice();
+    var closure = this._closure;
+    schoolNotice(this);
     if (!window.EntOne) {
       this._loadShared();
       return;
@@ -81,8 +85,11 @@ export class EntOnePanel extends HTMLElement {
     var data = E.data(hass, this._entry);
     var key = data ? data.states : null;
     // The settings form is not redrawn by sensor updates: that would wipe what is being typed.
-    if (this._tab === 'settings' && this._root && this._lang === E.lang(hass)) return;
-    if (!this._lastKey || !key || key.some((st, i) => st !== this._lastKey[i]) || this._lang !== E.lang(hass)) {
+    if (this._tab === 'settings' && this._root && this._lang === E.lang(hass)) {
+      if (closure !== this._closure) this._schoolRedraw();
+      return;
+    }
+    if (closure !== this._closure || !this._lastKey || !key || key.some((st, i) => st !== this._lastKey[i]) || this._lang !== E.lang(hass)) {
       this._lastKey = key;
       this._render();
     }
@@ -176,7 +183,6 @@ export class EntOnePanel extends HTMLElement {
       '<style>' + (E.banner ? E.banner.styles : '') + EntOnePanel._styles(E.accent) + E.itemStyles(E.accent) + '</style>' +
       '<div class="banner"><div class="scene"></div><div class="eo-ground"></div><div class="htext"><ha-menu-button></ha-menu-button><div class="hinfo"></div></div>' +
       '<div class="hbtns"></div></div><div class="tabbar"><div class="tabs" role="tablist"></div><div class="tb-side"></div></div><div class="content"></div>';
-    this._schoolNotice();
     this._root.addEventListener('click', this._onClick.bind(this));
     this._root.addEventListener('change', this._onChange.bind(this));
     this._root.addEventListener('keydown', (ev) => {
@@ -266,6 +272,7 @@ export class EntOnePanel extends HTMLElement {
     var tabbar = this._root.querySelector('.tabbar');
     if (bare && menu.parentElement !== tabbar) tabbar.prepend(menu);
     else if (!bare && menu.parentElement === tabbar) this._root.querySelector('.htext').prepend(menu);
+    this._shown = shown;
     this._renderHeader(t, data, shown);
     var hbtns = this._root.querySelector('.hbtns');
     this._root.querySelector('.tb-side').innerHTML = (bare ? hbtns.innerHTML : '') + (ids.length > 1
@@ -334,7 +341,7 @@ export class EntOnePanel extends HTMLElement {
     var on = (tab) => shown.indexOf(tab) !== -1;
     var st = B ? B.state(data, { show_messages: on('messages'), show_homework: on('homework'), show_words: on('words') }) : { status: 'idle', kind: 'done', unread: 0 };
     this._uid = this._uid || 'p' + Math.floor(Math.random() * 1e6);
-    banner.querySelector('.scene').innerHTML = B ? B.scene(st, night, this._uid, false) : '';
+    banner.querySelector('.scene').innerHTML = B ? B.scene({ ...st, closure: this._closure?.scene }, night, this._uid, false) : '';
     var title = E.schools(data) || t.default_title;
     var updated = data?.updated ? E.format(t.last_update, { time: this._time(data.updated) }) : '';
     var names = data ? data.children.map((ch) => ch.first_name).filter(Boolean) : [];
@@ -348,7 +355,7 @@ export class EntOnePanel extends HTMLElement {
       '<div class="logo ' + st.status + '" title="' + E.esc(updated || title) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + (B ? B.schoolPath : '') + '"/></svg>' +
       '<span class="brand" aria-hidden="true">' + E.icon + '</span></div>' +
       '<div class="titles"><div class="title-row"><div class="name">' + E.esc(title) + '</div>' + pill + '</div>' +
-      '<div class="sub">' + E.esc([who, updated].filter(Boolean).join(' · ')) + '</div></div>';
+      (B?.sub && this._closure ? B.sub([who, updated].filter(Boolean).join(' · '), this._closure, E.esc) : '<div class="sub">' + E.esc([who, updated].filter(Boolean).join(' · ')) + '</div>') + '</div>';
     banner.querySelector('.hbtns').innerHTML =
       (data ? '<button class="hbtn' + (this._refreshing ? ' spinning' : '') + '" data-action="refresh" aria-label="' + E.esc(t.refresh) + '" title="' + E.esc(t.refresh) + '"><ha-icon icon="mdi:refresh"></ha-icon></button>' : '') +
       (data?.url ? '<button class="hbtn" data-action="open" aria-label="' + E.esc(t.open_ent) + '" title="' + E.esc(t.open_ent) + '"><ha-icon icon="mdi:open-in-new"></ha-icon></button>' : '');
@@ -882,6 +889,7 @@ export class EntOnePanel extends HTMLElement {
       '.titles { min-width: 0; }',
       '.title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }',
       '.name { font-size: 20px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }',
+      '.sub.closed { display: flex; } .sub.closed > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sub.closed > .who { flex: 0 9999 auto; margin-right: .3em; }',
       '.sub { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }',
       '.status { --c: var(--success-color, #43a047); flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; line-height: 16px; white-space: nowrap; border-radius: 12px; padding: 1px 8px; }',
       '.status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }',
