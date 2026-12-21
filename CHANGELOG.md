@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 - 2026-12-21
+
+### Features
+- Show active school breaks, French public holidays and school bridge days in a status banner.
+
 ## 1.8.1 - 2026-12-17
 
 ### Fixes
