@@ -65,10 +65,11 @@ export class EntOnePanel extends HTMLElement {
     if (this._root) this._render();
   }
 
-  // The school closure changed after the state update that asked for it. The settings form is not redrawn: that would
-  // wipe what is being typed.
+  // The school closure changed after the state update that asked for it. On the settings tab only the header is drawn
+  // again: the whole page would wipe what is being typed.
   _schoolRedraw() {
     if (this._tab !== 'settings') this._render();
+    else if (this._shown && !this._root.host.hasAttribute('bare')) this._renderHeader(window.EntOne.t(this._hass), this._data, this._shown);
   }
 
   set hass(hass) {
@@ -84,7 +85,10 @@ export class EntOnePanel extends HTMLElement {
     var data = E.data(hass, this._entry);
     var key = data ? data.states : null;
     // The settings form is not redrawn by sensor updates: that would wipe what is being typed.
-    if (this._tab === 'settings' && this._root && this._lang === E.lang(hass)) return;
+    if (this._tab === 'settings' && this._root && this._lang === E.lang(hass)) {
+      if (closure !== this._closure) this._schoolRedraw();
+      return;
+    }
     if (closure !== this._closure || !this._lastKey || !key || key.some((st, i) => st !== this._lastKey[i]) || this._lang !== E.lang(hass)) {
       this._lastKey = key;
       this._render();
@@ -268,6 +272,7 @@ export class EntOnePanel extends HTMLElement {
     var tabbar = this._root.querySelector('.tabbar');
     if (bare && menu.parentElement !== tabbar) tabbar.prepend(menu);
     else if (!bare && menu.parentElement === tabbar) this._root.querySelector('.htext').prepend(menu);
+    this._shown = shown;
     this._renderHeader(t, data, shown);
     var hbtns = this._root.querySelector('.hbtns');
     this._root.querySelector('.tb-side').innerHTML = (bare ? hbtns.innerHTML : '') + (ids.length > 1

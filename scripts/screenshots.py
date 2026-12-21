@@ -419,6 +419,7 @@ def closed(message, *, public=False):
         for key in ("words", "homework", "messages"):
             if key in attributes:
                 attributes[key] = []
+    states["sensor.ent_one_unread_messages"]["state"] = "0"
     for entity, on in (("calendar.vacances_scolaires", not public), ("calendar.france", public)):
         states[entity] = {
             "entity_id": entity,
