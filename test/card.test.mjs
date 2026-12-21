@@ -20,7 +20,7 @@ const context = {
   Intl,
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.e = { entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneSchools, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard, EntOneCardEditor };`, context);
+vm.runInContext(`${source}\nthis.e = { entOneSceneSvg, entOneSubHtml, entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneSchools, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard, EntOneCardEditor };`, context);
 const E = context.e;
 
 const sensor = (id, state, attrs) => ({ entity_id: id, state: String(state), attributes: { config_entry_id: 'abc', stale: [], ...attrs } });
@@ -421,4 +421,17 @@ test('entOneSchools joins every school of a multi-school account', () => {
   assert.equal(E.entOneSchools({ account: { schools: ['', 'École Jules Ferry', null] } }), 'École Jules Ferry');
   assert.equal(E.entOneSchools({ account: { schools: [] } }), '');
   assert.equal(E.entOneSchools(null), '');
+});
+
+test('a school closure changes the picture and joins the subtitle, what is waiting stays', () => {
+  const calm = E.entOneSceneSvg({ kind: 'done', unread: 0, closure: 'christmas' }, false, 1, 0);
+  assert.match(calm, /var\(--cl-snow/);
+  assert.doesNotMatch(calm, /1bag/, 'no schoolbag');
+  const waiting = E.entOneSceneSvg({ kind: 'msg', unread: 3, closure: 'christmas' }, false, 1, 2);
+  assert.match(waiting, /class="eo-bob"[\s\S]*>3<\/text>/);
+  assert.match(E.entOneSceneSvg({ kind: 'done', unread: 0 }, false, 1, 0), /1bag/);
+  const closure = { text: 'Vacances <Noël>', full: 'Jour férié · Noël · Vacances <Noël>' };
+  assert.equal(E.entOneSubHtml('Alex', closure, E.entOneEsc),
+    '<div class="sub closed" title="Alex · Jour férié · Noël · Vacances &lt;Noël&gt;"><span class="who">Alex ·</span><span> Vacances &lt;Noël&gt;</span></div>');
+  assert.equal(E.entOneSubHtml('Alex', null, E.entOneEsc), '<div class="sub">Alex</div>');
 });

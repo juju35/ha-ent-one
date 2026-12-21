@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0 - 2026-12-22
+
+### Features
+- School closures are drawn in the illustrated header instead of a plain bar above it, on the cards and the panel: the schoolbag becomes a suitcase with a picture of the season (fir tree, snowman, blossom, parasol, autumn leaves, bunting for public holidays and bridge days), and the closure's name joins the subtitle. The status pill stays, and whatever is waiting (unread messages, homework) stays in the picture.
+
+### Fixes
+- The closure no longer disappears for a moment each time the open data is read again.
+
 ## 1.9.0 - 2026-12-21
 
 ### Features
