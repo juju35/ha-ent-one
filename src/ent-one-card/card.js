@@ -1,3 +1,4 @@
+import { schoolNotice } from "../school.js";
 // ── ent-one-card ──────────────────────────────────────────────────────────────
 import { ENT_ONE_ACCENT, ENT_ONE_ICON } from "./header-icon.js";
 import { ENT_ONE_DEFAULTS } from "./i18n-helpers.js";
@@ -86,9 +87,14 @@ export class EntOneCard extends HTMLElement {
     if (this._hass) this._render(true);
   }
 
+  _schoolNotice() {
+    schoolNotice(this);
+  }
+
   set hass(hass) {
     var first = !this._hass;
     this._hass = hass;
+    this._schoolNotice();
     var data = entOneData(hass, this._config?.config_entry_id);
     var key = data ? data.states : null;
     // Only redraw when one of the account's sensors changed.
@@ -166,6 +172,7 @@ export class EntOneCard extends HTMLElement {
     if (this._root) return;
     this._root = this.attachShadow({ mode: 'open' });
     this._root.innerHTML = '<style>' + EntOneCard._styles() + '</style><ha-card><div class="header" data-head></div><div class="popup" hidden></div><div class="body"></div></ha-card>';
+    this._schoolNotice();
     var card = this._root.querySelector('ha-card');
     card.addEventListener('click', this._onClick.bind(this));
     card.addEventListener('keydown', (ev) => {

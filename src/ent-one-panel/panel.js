@@ -1,3 +1,4 @@
+import { schoolNotice } from "../school.js";
 // ── End of the folded top bar ──
 import { ENT_ONE_PANEL_TABS, ENT_ONE_TAB_KEYS } from "./tabs.js";
 import { entOnePanelFold } from "./fold.js";
@@ -64,9 +65,14 @@ export class EntOnePanel extends HTMLElement {
     if (this._root) this._render();
   }
 
+  _schoolNotice() {
+    schoolNotice(this);
+  }
+
   set hass(hass) {
     haPanelContrast(this, hass);
     this._hass = hass;
+    this._schoolNotice();
     if (!window.EntOne) {
       this._loadShared();
       return;
@@ -170,6 +176,7 @@ export class EntOnePanel extends HTMLElement {
       '<style>' + (E.banner ? E.banner.styles : '') + EntOnePanel._styles(E.accent) + E.itemStyles(E.accent) + '</style>' +
       '<div class="banner"><div class="scene"></div><div class="eo-ground"></div><div class="htext"><ha-menu-button></ha-menu-button><div class="hinfo"></div></div>' +
       '<div class="hbtns"></div></div><div class="tabbar"><div class="tabs" role="tablist"></div><div class="tb-side"></div></div><div class="content"></div>';
+    this._schoolNotice();
     this._root.addEventListener('click', this._onClick.bind(this));
     this._root.addEventListener('change', this._onChange.bind(this));
     this._root.addEventListener('keydown', (ev) => {
