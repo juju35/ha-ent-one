@@ -674,6 +674,20 @@ async def test_hide_header(hass: HomeAssistant, api, entry, hass_ws_client) -> N
     assert not (await client.receive_json())["success"]
 
 
+async def test_phone_header(hass: HomeAssistant, api, entry, hass_ws_client) -> None:
+    """The header on phones: normal until the option is set; the choice reaches the panel, an unknown one is refused."""
+    await _setup(hass, entry)
+    assert hass.states.get(_entity(hass, "sensor", "last_update")).attributes["phone_header"] == "normal"
+    client = await hass_ws_client(hass)
+    update = {"type": "ent_one/settings/update", "entry_id": entry.entry_id}
+    await client.send_json({"id": 1, **update, "options": {"phone_header": "tall"}})
+    assert (await client.receive_json())["result"]["options"]["phone_header"] == "tall"
+    await hass.async_block_till_done()
+    assert hass.states.get(_entity(hass, "sensor", "last_update")).attributes["phone_header"] == "tall"
+    await client.send_json({"id": 2, **update, "options": {"phone_header": "huge"}})
+    assert not (await client.receive_json())["success"]
+
+
 async def test_ent_actions_are_admin_only(
     hass: HomeAssistant, api, entry, hass_ws_client, hass_read_only_access_token, hass_client
 ) -> None:

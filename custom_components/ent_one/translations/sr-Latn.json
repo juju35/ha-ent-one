@@ -73,7 +73,8 @@
           "notify_services": "Radnje obaveštenja",
           "show_panel": "Prikaži ovaj panel na bočnoj traci",
           "panel_tabs": "Kartice prikazane na panelu",
-          "hide_header": "Sakrij gornju traku"
+          "hide_header": "Sakrij gornju traku",
+          "phone_header": "Zaglavlje na telefonu"
         },
         "data_description": {
           "scan_interval": "ENT koristi cela škola: najmanje 10 minuta.",
@@ -187,6 +188,12 @@
         "off": "Ne",
         "all": "Za sve",
         "non_admin": "Za korisnike koji nisu administratori"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normalno",
+        "tall": "Visoko"
       }
     }
   }

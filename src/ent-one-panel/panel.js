@@ -2,6 +2,7 @@ import { schoolNotice } from "../school.js";
 // ── End of the folded top bar ──
 import { ENT_ONE_PANEL_TABS, ENT_ONE_TAB_KEYS } from "./tabs.js";
 import { entOnePanelFold } from "./fold.js";
+import { ENT_ONE_PHONE_CSS, entOnePanelPhoneWatch } from "./phone.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
 // light theme (deeper soft shadow, rows tinted from the text colour) as in a dark one (cards raised a step with a thin
@@ -180,7 +181,7 @@ export class EntOnePanel extends HTMLElement {
     var E = window.EntOne;
     // The illustrated header of the card (school corner, ground bar, status in the icon's colour), across the page.
     this._root.innerHTML =
-      '<style>' + (E.banner ? E.banner.styles : '') + EntOnePanel._styles(E.accent) + E.itemStyles(E.accent) + '</style>' +
+      '<style>' + (E.banner ? E.banner.styles : '') + EntOnePanel._styles(E.accent) + E.itemStyles(E.accent) + ENT_ONE_PHONE_CSS + '</style>' +
       '<div class="banner"><div class="scene"></div><div class="eo-ground"></div><div class="htext"><ha-menu-button></ha-menu-button><div class="hinfo"></div></div>' +
       '<div class="hbtns"></div></div><div class="tabbar"><div class="tabs" role="tablist"></div><div class="tb-side"></div></div><div class="content"></div>';
     this._root.addEventListener('click', this._onClick.bind(this));
@@ -269,6 +270,7 @@ export class EntOnePanel extends HTMLElement {
     var mode = data?.hideHeader || 'off';
     var bare = mode === 'all' || (mode === 'non_admin' && this._hass.user?.is_admin === false);
     this._root.host.toggleAttribute('bare', bare);
+    this._phone?.();
     var tabbar = this._root.querySelector('.tabbar');
     if (bare && menu.parentElement !== tabbar) tabbar.prepend(menu);
     else if (!bare && menu.parentElement === tabbar) this._root.querySelector('.htext').prepend(menu);
@@ -654,7 +656,7 @@ export class EntOnePanel extends HTMLElement {
         (acc.url ? '<div class="url">' + E.esc(acc.url) + '</div>' : '') + '<div class="form" data-entry="' + E.esc(acc.entry_id) + '"></div>' +
         (s.admin ? '<div class="popup-actions"><span class="msg"></span><button class="act primary" data-action="save" data-entry="' + E.esc(acc.entry_id) + '">' + E.esc(t.save) + '</button></div>' : ''),
         true)).join('') + '</div>';
-    var labels = { scan_interval: t.settings_scan, homework_days: t.settings_days, notify_services: t.settings_notify, show_panel: t.settings_panel, panel_tabs: t.settings_tabs, hide_header: t.settings_hide_header };
+    var labels = { scan_interval: t.settings_scan, homework_days: t.settings_days, notify_services: t.settings_notify, show_panel: t.settings_panel, panel_tabs: t.settings_tabs, hide_header: t.settings_hide_header, phone_header: t.phone_header };
     var helpers = { scan_interval: t.settings_scan_hint, notify_services: t.settings_notify_hint, hide_header: t.settings_hide_header_hint };
     s.accounts.forEach((acc) => {
       var form = document.createElement('ha-form');
@@ -680,6 +682,7 @@ export class EntOnePanel extends HTMLElement {
           name: 'hide_header',
           selector: { select: { mode: 'list', options: ['off', 'all', 'non_admin'].map((v) => ({ value: v, label: t['hide_header_' + v] })) } },
         },
+        { name: 'phone_header', selector: { select: { mode: 'list', options: ['normal', 'tall'].map((v) => ({ value: v, label: t['phone_' + v] })) } } },
       ];
       form.data = this._drafts[acc.entry_id] || acc.options;
       form.computeLabel = (field) => labels[field.name] || field.name;
@@ -710,6 +713,7 @@ export class EntOnePanel extends HTMLElement {
           show_panel: !!options.show_panel,
           panel_tabs: options.panel_tabs || [],
           hide_header: options.hide_header || 'off',
+          phone_header: options.phone_header || 'normal',
         },
       })
       .then((res) => {
@@ -1059,4 +1063,5 @@ export class EntOnePanel extends HTMLElement {
     return connected?.apply(this, args);
   };
 }
+entOnePanelPhoneWatch(EntOnePanel, (panel) => panel._data?.phoneHeader);
 if (!customElements.get('ent-one-panel')) customElements.define('ent-one-panel', EntOnePanel);

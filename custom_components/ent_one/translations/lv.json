@@ -73,7 +73,8 @@
           "notify_services": "Paziņojumu darbības",
           "show_panel": "Rādīt šo paneli sānjoslā",
           "panel_tabs": "Panelī rādītās cilnes",
-          "hide_header": "Paslēpt augšējo joslu"
+          "hide_header": "Paslēpt augšējo joslu",
+          "phone_header": "Galvene tālrunī"
         },
         "data_description": {
           "scan_interval": "ENT izmanto visa skola: vismaz 10 minūtes.",
@@ -187,6 +188,12 @@
         "off": "Nē",
         "all": "Visiem",
         "non_admin": "Ne-administratoriem"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Parasta",
+        "tall": "Augsta"
       }
     }
   }

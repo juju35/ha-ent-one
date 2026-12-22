@@ -73,7 +73,8 @@
           "notify_services": "Dejanja obvestil",
           "show_panel": "Prikaži ta panel v stranski vrstici",
           "panel_tabs": "Zavihki na plošči",
-          "hide_header": "Skrij zgornjo vrstico"
+          "hide_header": "Skrij zgornjo vrstico",
+          "phone_header": "Glava na telefonu"
         },
         "data_description": {
           "scan_interval": "ENT uporablja vsa šola: najmanj 10 minut.",
@@ -187,6 +188,12 @@
         "off": "Ne",
         "all": "Za vse",
         "non_admin": "Za neskrbnike"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Običajna",
+        "tall": "Visoka"
       }
     }
   }
