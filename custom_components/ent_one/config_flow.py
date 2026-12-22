@@ -32,6 +32,7 @@ from .const import (
     CONF_NOTIFY,
     CONF_PANEL_TABS,
     CONF_PASSWORD_SECRET,
+    CONF_PHONE_HEADER,
     CONF_SCAN_INTERVAL,
     CONF_SHOW_PANEL,
     CONF_USERNAME_SECRET,
@@ -44,6 +45,7 @@ from .const import (
     HIDE_HEADER_OFF,
     MIN_SCAN_INTERVAL,
     PANEL_TABS,
+    PHONE_HEADERS,
 )
 from .coordinator import school_title, unique_names
 from .secret import SecretNotFoundError, async_credentials
@@ -279,6 +281,7 @@ def clean_options(options: dict[str, Any]) -> dict[str, Any]:
         CONF_SHOW_PANEL: bool(options.get(CONF_SHOW_PANEL, DEFAULT_SHOW_PANEL)),
         CONF_PANEL_TABS: panel_tabs(options),
         CONF_HIDE_HEADER: hide_header(options),
+        CONF_PHONE_HEADER: phone_header(options),
     }
 
 
@@ -286,6 +289,12 @@ def hide_header(options: Mapping[str, Any]) -> str:
     """Who the panel's top bar is hidden for: off (no one, the default), all, or non_admin."""
     value = options.get(CONF_HIDE_HEADER)
     return value if value in HIDE_HEADER_CHOICES else HIDE_HEADER_OFF
+
+
+def phone_header(options: Mapping[str, Any]) -> str:
+    """The panel's header on phones: normal (the default) or tall."""
+    value = options.get(CONF_PHONE_HEADER)
+    return value if value in PHONE_HEADERS else PHONE_HEADERS[0]
 
 
 def panel_tabs(options: Mapping[str, Any]) -> list[str]:
@@ -339,6 +348,13 @@ def options_schema(hass: HomeAssistant, options: Mapping[str, Any]) -> vol.Schem
                 SelectSelectorConfig(
                     options=list(HIDE_HEADER_CHOICES),
                     translation_key=CONF_HIDE_HEADER,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
+            vol.Required(CONF_PHONE_HEADER, default=phone_header(options)): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(PHONE_HEADERS),
+                    translation_key=CONF_PHONE_HEADER,
                     mode=SelectSelectorMode.LIST,
                 )
             ),

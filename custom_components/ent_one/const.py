@@ -52,6 +52,9 @@ PANEL_TABS: Final = ("homework", "words", "messages", "news", "blog")
 CONF_HIDE_HEADER: Final = "hide_header"
 HIDE_HEADER_OFF: Final = "off"
 HIDE_HEADER_CHOICES: Final = (HIDE_HEADER_OFF, "all", "non_admin")
+# The panel's header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title).
+CONF_PHONE_HEADER: Final = "phone_header"
+PHONE_HEADERS: Final = ("normal", "tall")
 
 FRONTEND_URL: Final = "/ent_one_static"
 CARD_FILENAME: Final = "ent-one-card.js"

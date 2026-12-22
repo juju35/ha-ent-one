@@ -409,6 +409,14 @@ STATES_BARE = {
         "attributes": {**STATES["sensor.ent_one_last_update"]["attributes"], "hide_header": "all"},
     },
 }
+# With the tall header of the phones (Settings > Header on phones)
+STATES_TALL = {
+    **STATES,
+    "sensor.ent_one_last_update": {
+        **STATES["sensor.ent_one_last_update"],
+        "attributes": {**STATES["sensor.ent_one_last_update"]["attributes"], "phone_header": "tall"},
+    },
+}
 
 
 def closed(message, *, public=False):
@@ -458,6 +466,11 @@ SHOTS = [
     {"file": "mini-card-zoom-dark", "theme": "dark", "element": "ent-one-mini-card", "config": {}, "click": ".detail"},
     {"file": "panel", "theme": "light", "panel": "home", "width": 960},
     {"file": "panel-dark", "theme": "dark", "panel": "home", "width": 960},
+    # On a phone, with the normal header and the tall one
+    {"file": "phone", "theme": "light", "panel": "home", "width": 390, "phone": True},
+    {"file": "phone-dark", "theme": "dark", "panel": "home", "width": 390, "phone": True},
+    {"file": "phone-tall", "theme": "light", "panel": "home", "width": 390, "phone": True, "states": STATES_TALL},
+    {"file": "phone-tall-dark", "theme": "dark", "panel": "home", "width": 390, "phone": True, "states": STATES_TALL},
     {"file": "panel-bare", "theme": "light", "panel": "home", "width": 960, "states": STATES_BARE},
     {"file": "panel-bare-dark", "theme": "dark", "panel": "home", "width": 960, "states": STATES_BARE},
     {"file": "panel-homework", "theme": "light", "panel": "homework", "width": 960},
@@ -614,6 +627,10 @@ def capture(page, shot, out, animations="disabled"):
             "width": box["width"] + 2 * m,
             "height": int(box["height"] + 0.999) + m,
         }
+        page.screenshot(path=str(out), clip=clip, animations=animations)
+        return clip
+    if shot.get("phone"):
+        clip = {"x": 0, "y": 0, "width": width, "height": 520}
         page.screenshot(path=str(out), clip=clip, animations=animations)
         return clip
     box = page.locator("#root").bounding_box()
