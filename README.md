@@ -162,7 +162,7 @@ It takes the same options as `custom:ent-one-card` (both: set in the same visual
 
 ### Panel
 
-The **ENT ONE** entry of the sidebar opens a panel drawn for the ENT, under the card's illustrated header (school corner, status in the icon's colour, refresh and open-ENT buttons), one tab per application (the tab is kept in the address):
+The **ENT ONE** entry of the sidebar opens a panel drawn for the ENT, under an illustrated header (one picture per tab, status in the icon's colour, refresh and open-ENT buttons), one tab per application (the tab is kept in the address):
 
 | Tab | Content |
 |---|---|
@@ -174,9 +174,11 @@ The **ENT ONE** entry of the sidebar opens a panel drawn for the ENT, under the 
 | Blog | Like ONE's blog: a filter per blog, a feed of post cards (start of the text, pictures, comments) and the post read in full with *Read more* |
 | Settings | The account options, including the tabs shown in the panel (Homework, Liaison book, Messages, News, Blog: a hidden tab also leaves the home page) and who its top bar is hidden for; only administrators can change them |
 
+Each tab has its own picture in the header, drawn from your data by day and by night: the classroom and its blackboard, the exercise book with the homework to tick, the coat rack and the liaison book to sign, the letter box and the class's pigeonholes, the noticeboard at the school gate, the photos of the blog on their line, and the abacus of the settings. The title is the school's name on Home and the tab's name on the others, with its own result beside it (homework left, words to sign…). On a phone the most telling part of the picture stays beside the text. When the portal cannot be reached, the picture turns grey.
+
 **Hide the panel's top bar** (*No*, *For everyone*, *For non-admins*; in the integration options or the Settings tab) leaves the tabs alone at the top: the refresh and open-ENT buttons move to the right of the tabs, and on a phone the menu button to their left.
 
-**Header on phones** (*Normal* or *Tall*, in the same places): *Tall* gives phones a 118 px header, with the school corner under the title and the buttons.
+**Header on phones** (*Normal* or *Tall*, in the same places): *Tall* gives phones a 118 px header, with the whole picture under the title and the buttons.
 
 With several accounts, a menu at the right of the tabs switches between them. The child and Homework filters are remembered in the browser, the Home rows unfold like the card's, and the tabs can be browsed with the arrow keys.
 
@@ -221,7 +223,7 @@ actions:
 
 ### Animations
 
-The illustrated header of the card and of the panel plays what is waiting: with unread messages the envelope bobs and its count blinks; with homework left or a word to sign (every message read), the pen writes on the sheet. When everything is done, the ticked sheet stays still. Animations stop when the system asks for reduced motion.
+The illustrated header of the card plays what is waiting: with unread messages the envelope bobs and its count blinks; with homework left or a word to sign (every message read), the pen writes on the sheet. When everything is done, the ticked sheet stays still. Animations stop when the system asks for reduced motion.
 
 Card header, unread messages and homework left:
 
@@ -229,13 +231,6 @@ Card header, unread messages and homework left:
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/card-header-messages.gif" alt="card header, unread messages" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/card-header-messages-dark.gif" alt="card header, unread messages, dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/card-header-homework.gif" alt="card header, homework left" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/card-header-homework-dark.gif" alt="card header, homework left, dark" width="400"> |
-
-Panel header, unread messages and homework left:
-
-| Light | Dark |
-|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-header-messages.gif" alt="panel header, unread messages" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-header-messages-dark.gif" alt="panel header, unread messages, dark" width="480"> |
-| <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-header-homework.gif" alt="panel header, homework left" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-header-homework-dark.gif" alt="panel header, homework left, dark" width="480"> |
 
 While the ENT is read, the refresh button spins until the update finishes.
 
@@ -296,6 +291,7 @@ The panel: Home (child filter, week, tiles, To do / To read), the same with the 
 | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-homework.png" alt="panel homework" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-homework-dark.png" alt="panel homework dark" width="480"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-messages.png" alt="panel messages" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-messages-dark.png" alt="panel messages dark" width="480"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-words.png" alt="panel liaison book" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-words-dark.png" alt="panel liaison book dark" width="480"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-news.png" alt="panel news" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-news-dark.png" alt="panel news dark" width="480"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-blog.png" alt="panel blog" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-blog-dark.png" alt="panel blog dark" width="480"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-blog-post.png" alt="panel blog post" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-ent-one/main/screenshots/panel-blog-post-dark.png" alt="panel blog post dark" width="480"> |
 
