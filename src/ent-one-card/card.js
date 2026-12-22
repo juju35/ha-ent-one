@@ -3,9 +3,8 @@ import { schoolNotice } from "../school.js";
 import { ENT_ONE_ACCENT, ENT_ONE_ICON } from "./header-icon.js";
 import { ENT_ONE_DEFAULTS } from "./i18n-helpers.js";
 import { entOneAccounts, entOneBlogRow, entOneCanSign, entOneData, entOneErrorText, entOneEsc, entOneEventRow, entOneFormat, entOneHomeworkRow, entOneHydrate, entOneInDialog, entOneItemStyles, entOneLoadMessage, entOneLocale, entOneMessageRow, entOneNewsRow, entOneOpenFile, entOneRefresh, entOneSchools, entOneSetDone, entOneSetTimeFormat, entOneSign, entOneSortedHomework, entOneT, entOneTime, entOneUpcomingEvents, entOneWordRow } from "./helpers.js";
-import { ENT_ONE_BANNER_STYLES, ENT_ONE_SCHOOL_PATH, entOneHeaderState, entOneIsNight, entOneSceneSvg, entOneSubHtml, entOneTextWidth } from "./illustrated-header.js";
+import { ENT_ONE_BANNER_STYLES, ENT_ONE_SCHOOL_PATH, entOneHeaderState, entOneIsNight, entOneSceneSvg, entOneSubHtml, entOneTextWidth, fitScene } from "./illustrated-header.js";
 
-export var entOneUid = 0;
 
 export var ENT_ONE_PANEL_PATH = 'ent-one';
 
@@ -235,6 +234,11 @@ export class EntOneCard extends HTMLElement {
       });
       return;
     }
+    this._placePill();
+    fitScene(this._root, '.htext :is(.name, .sub, .status)', 0.5);
+  }
+
+  _placePill() {
     var t = this._root?.querySelector?.('.titles');
     var chip = t?.querySelector('.status');
     if (!chip?.getBoundingClientRect) return;
@@ -302,11 +306,10 @@ export class EntOneCard extends HTMLElement {
     }
     // The illustrated header: the school corner at the right, the status in the icon's colour (and in the pill), the
     // buttons at the top right.
-    this._uid = this._uid || ++entOneUid;
     var tools = buttons + this._detailButton(t);
     header.className = 'banner' + (entOneIsNight(this._hass, c) ? ' night' : '');
     entOneMorph(header,
-      entOneSceneSvg({ ...st, closure: this._closure?.scene }, header.classList.contains('night'), this._uid, tools.split('<button').length - 1) + '<div class="eo-ground"></div>' +
+      entOneSceneSvg({ ...st, closure: this._closure?.scene }, header.classList.contains('night')) + '<div class="eo-ground"></div>' +
       '<div class="htext"><div class="logo ' + st.status + '" title="' + entOneEsc(updated || title) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + ENT_ONE_SCHOOL_PATH + '"/></svg>' +
       '<span class="brand" aria-hidden="true">' + ENT_ONE_ICON + '</span></div>' +
       titles(sub) + '</div>' +

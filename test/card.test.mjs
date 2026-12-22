@@ -424,12 +424,13 @@ test('entOneSchools joins every school of a multi-school account', () => {
 });
 
 test('a school closure changes the picture and joins the subtitle, what is waiting stays', () => {
-  const calm = E.entOneSceneSvg({ kind: 'done', unread: 0, closure: 'christmas' }, false, 1, 0);
-  assert.match(calm, /var\(--cl-snow/);
-  assert.doesNotMatch(calm, /1bag/, 'no schoolbag');
-  const waiting = E.entOneSceneSvg({ kind: 'msg', unread: 3, closure: 'christmas' }, false, 1, 2);
+  const calm = E.entOneSceneSvg({ kind: 'done', unread: 0, closure: 'christmas' }, false);
+  assert.match(calm, /class="cl-snow"/);
+  assert.match(calm, /class="cl-bag"/, 'a suitcase');
+  const waiting = E.entOneSceneSvg({ kind: 'msg', unread: 3, closure: 'christmas' }, false);
   assert.match(waiting, /class="eo-bob"[\s\S]*>3<\/text>/);
-  assert.match(E.entOneSceneSvg({ kind: 'done', unread: 0 }, false, 1, 0), /1bag/);
+  assert.doesNotMatch(E.entOneSceneSvg({ kind: 'done', unread: 0 }, false), /cl-bag/, 'no suitcase on a school day');
+  assert.match(E.entOneSceneSvg({ kind: 'off', unread: 0 }, true), /class="eo-off"/, 'unreachable: grey');
   const closure = { text: 'Vacances <Noël>', full: 'Jour férié · Noël · Vacances <Noël>' };
   assert.equal(E.entOneSubHtml('Alex', closure, E.entOneEsc),
     '<div class="sub closed" title="Alex · Jour férié · Noël · Vacances &lt;Noël&gt;"><span class="who">Alex ·</span><span> Vacances &lt;Noël&gt;</span></div>');
