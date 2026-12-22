@@ -481,6 +481,8 @@ SHOTS = [
     {"file": "panel-messages-dark", "theme": "dark", "panel": "messages", "item": "m1", "width": 1100},
     {"file": "panel-words", "theme": "light", "panel": "words", "item": "101:c1", "width": 1100},
     {"file": "panel-words-dark", "theme": "dark", "panel": "words", "item": "101:c1", "width": 1100},
+    {"file": "panel-news", "theme": "light", "panel": "news", "width": 960},
+    {"file": "panel-news-dark", "theme": "dark", "panel": "news", "width": 960},
     # Blog like ONE's: the feed of posts with a filter per blog, and a post read in full.
     {"file": "panel-blog", "theme": "light", "panel": "blog", "width": 1100},
     {"file": "panel-blog-dark", "theme": "dark", "panel": "blog", "width": 1100},
@@ -705,10 +707,7 @@ def main():
             animate(context, {"file": f"refreshing{suffix}", "theme": theme, "config": {}})
         # The illustrated header, one GIF per animation, card and panel, day and night: unread messages (the
         # envelope bobs, its count blinks: 2 s and 1.6 s, looped over 8 s) and homework left (the pen writes, 1 s).
-        headers = (
-            ("card-header", {"config": {}, "crop": ".banner"}),
-            ("panel-header", {"panel": "home", "width": 960, "crop": ".banner"}),
-        )
+        headers = (("card-header", {"config": {}, "crop": ".banner"}),)
         for name, base in headers:
             for theme, suffix in (("light", ""), ("dark", "-dark")):
                 animate(

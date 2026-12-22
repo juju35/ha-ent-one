@@ -127,4 +127,4 @@ export var ENT_ONE_BANNER_STYLES = [
 ].join('\n');
 
 // The panel draws the same illustrated header as the card.
-window.EntOne.banner = { scene: entOneSceneSvg, state: entOneHeaderState, isNight: entOneIsNight, styles: ENT_ONE_BANNER_STYLES, schoolPath: ENT_ONE_SCHOOL_PATH, sub: entOneSubHtml };
+window.EntOne.banner = { scene: entOneSceneSvg, state: entOneHeaderState, closure: closureSceneSvg, isNight: entOneIsNight, styles: ENT_ONE_BANNER_STYLES, schoolPath: ENT_ONE_SCHOOL_PATH, sub: entOneSubHtml };

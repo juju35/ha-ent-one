@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.0 - 2026-12-22
+
+### Features
+- Each tab of the panel has its own illustrated header, drawn from your data by day and by night: the classroom and its blackboard, the exercise book with the homework to tick, the coat rack and the liaison book to sign, the letter box and the class's pigeonholes, the noticeboard at the school gate, the photos of the blog on their line, and the abacus of the settings.
+- The title of every tab but Home is the tab's name, with its own result beside it and its latest item under it; Home keeps the school's name, the children and the last update.
+- On a phone, the most telling part of the picture stays beside the text, and the tall header shows all of it.
+- During the school holidays, the suitcase and the picture of the season stay on Home; when the portal cannot be reached, the picture turns grey on every tab.
+
 ## 1.13.0 - 2026-12-22
 
 ### Features
