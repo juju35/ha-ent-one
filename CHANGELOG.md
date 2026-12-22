@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn as a primary school classroom: the alphabet, the blackboard, the desks and a globe, with a lit window by night.
+- What is waiting is larger: the envelope with the number of unread messages, the sheet and its pen, now with the number of homework and words to sign, or the ticked sheet. When the ENT cannot be reached, the picture turns grey under a crossed out cloud.
+- During the school holidays a suitcase waits with a decorated fir tree, a snowman, tulips, a parasol, a pumpkin, or bunting and balloons on a public holiday; what is waiting stays shown over it.
+- The picture fades in right of the text, whatever the length of the title and the width of the card; the panel shows it too, on the tall phone header as well.
+
 ## 1.12.0 - 2026-12-22
 
 ### Features
