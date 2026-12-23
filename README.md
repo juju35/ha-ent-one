@@ -315,7 +315,7 @@ python scripts/screenshots.py   # renders the card, mini card and panel stills a
 
 1. Bump the version in `custom_components/ent_one/manifest.json` and `ENT_ONE_CARD_VERSION` in `src/ent-one-card/card-picker.js`
 2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-ent-one/blob/main/CHANGELOG.md)
-3. Merge to `main`: the **Release** workflow creates the tag and the GitHub release with the changelog section as notes
+3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`): it creates the tag and the GitHub release with the changelog section as notes
 
 ## Translations
 
