@@ -436,3 +436,18 @@ test('a school closure changes the picture and joins the subtitle, what is waiti
     '<div class="sub closed" title="Alex · Jour férié · Noël · Vacances &lt;Noël&gt;"><span class="who">Alex ·</span><span> Vacances &lt;Noël&gt;</span></div>');
   assert.equal(E.entOneSubHtml('Alex', null, E.entOneEsc), '<div class="sub">Alex</div>');
 });
+
+test("the card is drawn again when Home Assistant switches between light and dark", () => {
+  const entities = {};
+  for (const id of Object.keys(states).filter((k) => k.startsWith('sensor.ent_'))) entities[id] = { platform: 'ent_one' };
+  const card = Object.create(E.EntOneCard.prototype);
+  card._config = {};
+  let renders = 0;
+  card._render = () => renders++;
+  const hass = (darkMode) => ({ states, entities, themes: { darkMode } });
+  card.hass = hass(false);
+  card.hass = hass(false);
+  assert.equal(renders, 1);
+  card.hass = hass(true);
+  assert.equal(renders, 2);
+});
