@@ -71,11 +71,18 @@ export class EntOnePanel extends HTMLElement {
   // again: the whole page would wipe what is being typed.
   _schoolRedraw() {
     if (this._tab !== 'settings') this._render();
-    else if (this._shown && !this._root.host.hasAttribute('bare')) this._renderHeader(window.EntOne.t(this._hass), this._data, this._shown);
+    else this._headerRedraw();
+  }
+
+  // The top bar alone: what is being typed under it stays as it is.
+  _headerRedraw() {
+    if (this._shown && !this._root.host.hasAttribute('bare')) this._renderHeader(window.EntOne.t(this._hass), this._data, this._shown);
   }
 
   set hass(hass) {
     haPanelContrast(this, hass);
+    // Switched between light and dark: the picture of the top bar follows.
+    var themed = !!hass?.themes?.darkMode !== !!this._hass?.themes?.darkMode;
     this._hass = hass;
     var closure = this._closure;
     schoolNotice(this);
@@ -89,12 +96,13 @@ export class EntOnePanel extends HTMLElement {
     // The settings form is not redrawn by sensor updates: that would wipe what is being typed.
     if (this._tab === 'settings' && this._root && this._lang === E.lang(hass)) {
       if (closure !== this._closure) this._schoolRedraw();
+      else if (themed) this._headerRedraw();
       return;
     }
     if (closure !== this._closure || !this._lastKey || !key || key.some((st, i) => st !== this._lastKey[i]) || this._lang !== E.lang(hass)) {
       this._lastKey = key;
       this._render();
-    }
+    } else if (themed) this._headerRedraw();
   }
 
   connectedCallback() {
