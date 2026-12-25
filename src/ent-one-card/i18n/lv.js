@@ -1,5 +1,6 @@
 // EntOneI18n — "lv"; a missing key falls back to English.
 export default {
+  open_panel: "Atvērt paneli",
   no_entity: "ENT ONE sensori nav atrasti. Pievienojiet ENT ONE integrāciju vai iestatiet “config_entry_id”.",
   unavailable: "ENT nav pieejams. Saturs parādīsies pēc nākamās veiksmīgās atjaunināšanas.",
   up_to_date: "Atjaunināts",

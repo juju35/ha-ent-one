@@ -1,5 +1,6 @@
 // EntOneI18n — "sr"; a missing key falls back to English.
 export default {
+  open_panel: "Отвори панел",
   no_entity: "Сензори ENT ONE нису пронађени. Додајте интеграцију ENT ONE или подесите „config_entry_id“.",
   unavailable: "ENT није доступан. Садржај ће се приказати после следећег успешног ажурирања.",
   up_to_date: "Ажурно",

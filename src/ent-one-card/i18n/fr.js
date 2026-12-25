@@ -1,5 +1,6 @@
 // EntOneI18n — "fr"; a missing key falls back to English.
 export default {
+  open_panel: "Ouvrir le panneau",
   default_title: 'ENT ONE',
   no_entity: 'Capteurs ENT ONE introuvables. Ajoutez l\'intégration ENT ONE ou renseignez « config_entry_id ».',
   unavailable: 'L\'ENT est indisponible. Son contenu s\'affichera après la prochaine mise à jour réussie.',

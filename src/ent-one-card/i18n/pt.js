@@ -1,5 +1,6 @@
 // EntOneI18n — "pt"; a missing key falls back to English.
 export default {
+  open_panel: "Abrir o painel",
   no_entity: "Sensores ENT ONE não encontrados. Adicione a integração ENT ONE ou defina \"config_entry_id\".",
   unavailable: "O ENT está indisponível. O conteúdo aparecerá após a próxima atualização bem-sucedida.",
   up_to_date: "Atualizado",

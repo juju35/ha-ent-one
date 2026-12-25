@@ -1,5 +1,6 @@
 // EntOneI18n — "uk"; a missing key falls back to English.
 export default {
+  open_panel: "Відкрити панель",
   no_entity: "Датчики ENT ONE не знайдено. Додайте інтеграцію ENT ONE або вкажіть «config_entry_id».",
   unavailable: "ENT недоступний. Вміст з'явиться після наступного успішного оновлення.",
   up_to_date: "Актуально",

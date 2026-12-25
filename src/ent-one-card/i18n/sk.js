@@ -1,5 +1,6 @@
 // EntOneI18n — "sk"; a missing key falls back to English.
 export default {
+  open_panel: "Otvoriť panel",
   no_entity: "Senzory ENT ONE sa nenašli. Pridajte integráciu ENT ONE alebo nastavte „config_entry_id“.",
   unavailable: "ENT nie je dostupný. Obsah sa zobrazí po ďalšej úspešnej aktualizácii.",
   up_to_date: "Aktuálne",

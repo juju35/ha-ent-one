@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Cards**: a round button at the top right of the header opens the panel, on the card's account. The button to the ENT ONE website now has a globe icon.
+
 ## 1.14.1 - 2026-12-24
 
 ### Fixes
