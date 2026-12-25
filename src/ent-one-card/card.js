@@ -99,11 +99,13 @@ export class EntOneCard extends HTMLElement {
     var data = entOneData(hass, this._config?.config_entry_id);
     var key = data ? data.states : null;
     var night = entOneIsNight(hass, this._config || {});
-    // Only redraw when one of the account's sensors, the school closure or the day / night picture changed.
-    var changed = first || night !== this._lastNight || closure !== this._closure || !key !== !this._lastKey || (key?.some((st, i) => st !== this._lastKey[i]));
+    // Only redraw when one of the account's sensors, the school closure, the day / night picture or the panel changed.
+    var panel = !!hass?.panels?.[ENT_ONE_PANEL_PATH];
+    var changed = first || night !== this._lastNight || panel !== this._lastPanel || closure !== this._closure || !key !== !this._lastKey || (key?.some((st, i) => st !== this._lastKey[i]));
     if (changed) {
       this._lastKey = key;
       this._lastNight = night;
+      this._lastPanel = panel;
       // A new successful update clears the error shown since the one before.
       if (this._error && data?.updated && data.updated !== this._errorAt) this._error = '';
       this._render();
