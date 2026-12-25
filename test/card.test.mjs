@@ -21,7 +21,7 @@ const context = {
   URLSearchParams,
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.e = { entOneSceneSvg, entOneSubHtml, entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneSchools, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard, EntOneCardEditor };`, context);
+vm.runInContext(`${source}\nthis.e = { entOneFileBlob, entOneTrimBlobs, entOneBlobs, entOneSceneSvg, entOneSubHtml, entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneSchools, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard, EntOneCardEditor };`, context);
 const E = context.e;
 
 const sensor = (id, state, attrs) => ({ entity_id: id, state: String(state), attributes: { config_entry_id: 'abc', stale: [], ...attrs } });
@@ -463,4 +463,25 @@ test("the header's button opens the panel, on the card's account when there are 
   assert.equal(open(undefined, ['abc']), '');
   assert.match(open({ 'ent-one': {} }, ['abc']), /href="\/ent-one" aria-label="Open the panel" title="Open the panel"/);
   assert.match(open({ 'ent-one': {} }, ['abc', 'def']), /href="\/ent-one\?entry=abc"/);
+});
+
+test('files shown: the last 20 are kept, the older ones freed, never one still drawn', async () => {
+  const freed = [];
+  let made = 0;
+  context.URL = { createObjectURL: () => `blob:${made++}`, revokeObjectURL: (url) => freed.push(url) };
+  context.fetch = async () => ({ ok: true, blob: async () => ({ type: 'image/png' }) });
+  const hass = { callWS: async () => ({ path: '/signed' }) };
+  const drawn = (...ids) => ({ querySelectorAll: () => ids.map((id) => ({ getAttribute: (n) => (n === 'data-ent-src' ? id : null) })) });
+  const show = (i) => E.entOneFileBlob(hass, 'abc', `f${i}`);
+  for (let i = 0; i < 22; i++) await show(i);
+  // The first one used again: no longer the oldest, and not fetched twice
+  assert.equal(await show(0), 'blob:0');
+  assert.equal(made, 22);
+  E.entOneTrimBlobs(drawn('f1'), 'abc');
+  assert.deepEqual(freed, ['blob:2']);
+  E.entOneTrimBlobs(drawn(), 'abc');
+  assert.deepEqual(freed, ['blob:2', 'blob:1']);
+  assert.equal(Object.keys(E.entOneBlobs).length, 20);
+  // Freed, then shown again: fetched again
+  assert.equal(await show(2), 'blob:22');
 });
