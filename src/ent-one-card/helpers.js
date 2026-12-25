@@ -263,12 +263,34 @@ export function entOneCachedUrl(entryId, path) {
 
 // Images and PDFs shown in the page are fetched here and drawn from a blob: URL. A frame of the file view itself
 // stays blank when a reverse proxy or Home Assistant forbids framing (X-Frame-Options), and a failed fetch can say
-// why. Kept for the page's life, so a redraw shows them at once.
+// why. The last ones are kept, so a redraw shows them at once.
 export var entOneBlobs = {};
+export var ENT_ONE_BLOBS_KEPT = 20;
+
+// The blob of a file, now the most recently used one (the keys stay in the order of use).
+export function entOneUseBlob(key) {
+  var entry = entOneBlobs[key];
+  if (entry) {
+    delete entOneBlobs[key];
+    entOneBlobs[key] = entry;
+  }
+  return entry;
+}
+
+// Frees the files used the longest ago past ENT_ONE_BLOBS_KEPT, never one drawn in `root`: a blob: URL keeps its whole file
+// in the browser's memory until it is revoked. A freed file shown again is fetched again.
+export function entOneTrimBlobs(root, entryId) {
+  var shown = new Set([...root.querySelectorAll('[data-ent-src]')].map((el) => entryId + ' ' + el.getAttribute('data-ent-src')));
+  var keys = Object.keys(entOneBlobs).filter((key) => entOneBlobs[key].url);
+  keys.slice(0, Math.max(0, keys.length - ENT_ONE_BLOBS_KEPT)).filter((key) => !shown.has(key)).forEach((key) => {
+    URL.revokeObjectURL(entOneBlobs[key].url);
+    delete entOneBlobs[key];
+  });
+}
 
 export function entOneFileBlob(hass, entryId, path, name) {
   var key = entryId + ' ' + path;
-  if (entOneBlobs[key]) return entOneBlobs[key].promise;
+  if (entOneBlobs[key]) return entOneUseBlob(key).promise;
   var entry = { url: '' };
   entry.promise = entOneFileUrl(hass, entryId, path, name)
     .then((url) => fetch(url, { credentials: 'same-origin' }))
@@ -289,7 +311,7 @@ export function entOneFileBlob(hass, entryId, path, name) {
 }
 
 export function entOneBlobUrl(entryId, path) {
-  return entOneBlobs[entryId + ' ' + path]?.url || '';
+  return entOneUseBlob(entryId + ' ' + path)?.url || '';
 }
 
 // How an attachment is shown: an image, a PDF, or a file to download.
@@ -335,6 +357,7 @@ export function entOneHydrate(root, hass, entryId) {
         // Fetched but not an image (a sign-in page from a proxy, a format the browser cannot draw): say what came.
         if (el.tagName === 'IMG') el.onerror = () => entOneBroken(el, entOneBlobs[`${entryId} ${el.getAttribute('data-ent-src')}`]?.type || '?');
         if (!el.getAttribute('src')) el.setAttribute('src', url);
+        entOneTrimBlobs(root, entryId);
       })
       .catch((err) => entOneBroken(el, err?.message || err));
   });
