@@ -1,5 +1,6 @@
 // EntOneI18n — "en" (the source every other language follows).
 export default {
+  open_panel: "Open the panel",
   default_title: 'ENT ONE',
   no_entity: 'ENT ONE sensors not found. Add the ENT ONE integration or set "config_entry_id".',
   unavailable: 'The ENT is unavailable. Its content will show up after the next successful update.',

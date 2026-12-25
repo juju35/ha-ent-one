@@ -18,6 +18,7 @@ const context = {
   console,
   Date,
   Intl,
+  URLSearchParams,
 };
 vm.createContext(context);
 vm.runInContext(`${source}\nthis.e = { entOneSceneSvg, entOneSubHtml, entOneEsc, entOneLang, entOneLocale, entOneT, entOneData, entOneSchools, entOneDay, entOneDue, entOneSortedHomework, entOneSetDone, entOneSign, entOneCanSign, entOneWordRow, entOneHomeworkRow, entOneMessageRow, entOneTime, entOneSetTimeFormat, entOneFileKind, entOneFiles, EntOneI18n, EntOneCard, EntOneCardEditor };`, context);
@@ -450,4 +451,16 @@ test("the card is drawn again when Home Assistant switches between light and dar
   assert.equal(renders, 1);
   card.hass = hass(true);
   assert.equal(renders, 2);
+});
+
+test("the header's button opens the panel, on the card's account when there are several", () => {
+  const open = (panels, accounts) => {
+    const card = Object.create(E.EntOneCard.prototype);
+    card._hass = { language: 'en', panels, states: Object.fromEntries(accounts.map((id) => [`sensor.${id}`, { entity_id: `sensor.${id}`, state: '0', attributes: { config_entry_id: id, messages: [] } }])) };
+    card._data = { entryId: 'abc' };
+    return card._openPanel({ open_panel: 'Open the panel' });
+  };
+  assert.equal(open(undefined, ['abc']), '');
+  assert.match(open({ 'ent-one': {} }, ['abc']), /href="\/ent-one" aria-label="Open the panel" title="Open the panel"/);
+  assert.match(open({ 'ent-one': {} }, ['abc', 'def']), /href="\/ent-one\?entry=abc"/);
 });

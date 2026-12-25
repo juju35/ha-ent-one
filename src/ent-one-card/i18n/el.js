@@ -1,5 +1,6 @@
 // EntOneI18n — "el"; a missing key falls back to English.
 export default {
+  open_panel: "Άνοιγμα πίνακα",
   no_entity: "Δεν βρέθηκαν αισθητήρες ENT ONE. Προσθέστε την ενσωμάτωση ENT ONE ή ορίστε «config_entry_id».",
   unavailable: "Το ENT δεν είναι διαθέσιμο. Το περιεχόμενο θα εμφανιστεί μετά την επόμενη επιτυχή ενημέρωση.",
   up_to_date: "Ενημερωμένο",

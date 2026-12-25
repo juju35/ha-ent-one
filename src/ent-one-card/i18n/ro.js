@@ -1,5 +1,6 @@
 // EntOneI18n — "ro"; a missing key falls back to English.
 export default {
+  open_panel: "Deschide panoul",
   no_entity: "Senzorii ENT ONE nu au fost găsiți. Adaugă integrarea ENT ONE sau setează „config_entry_id”.",
   unavailable: "ENT-ul nu este disponibil. Conținutul va apărea după următoarea actualizare reușită.",
   up_to_date: "Actualizat",

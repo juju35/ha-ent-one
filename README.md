@@ -148,6 +148,8 @@ Click a row with a chevron to unfold it: the start of a word, the text of a home
 
 **Sign** opens a confirmation at the top of the card, with the word's text: signing cannot be undone in the ENT. It is shown to administrators only (a child with a Home Assistant account must not sign their own words); other users see the words to sign without the button. The check box of a homework marks it done (or not done) in the ENT. Ticking homework, reading a message in full and opening attachments use the parent's ENT session, so they are reserved to administrators too: other users see the lists, with the check box greyed out.
 
+The round button at the top right of the header opens the panel, on the account of the card; the globe opens the ENT ONE website.
+
 ### Mini card
 
 A compact card for dashboards: unread messages, words to sign and homework to do. The button at the top right opens the full card in place; a click outside the card folds it back.
