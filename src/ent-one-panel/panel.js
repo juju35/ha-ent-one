@@ -318,8 +318,13 @@ export class EntOnePanel extends HTMLElement {
     }
     var html = { home: this._home, homework: this._homework, words: this._words, messages: this._messages, news: this._news, blog: this._blog }[this._tab].call(this, t, data);
     var mail = this._tab === 'messages' || this._tab === 'words';
+    // The list and the item read scroll by themselves: they stay where they were, the item as long as it is the same
+    var spots = { '.mlist': this._tab, '.reader': this._tab + '|' + (this._item || '') };
+    var kept = Object.keys(spots).map((box) => [box, this._spots?.[box] === spots[box] ? content.querySelector(box)?.scrollTop : 0]);
+    this._spots = spots;
     content.innerHTML = '<div class="page' + (mail ? ' wide' : '') + '">' + (this._error ? '<div class="error-text errbar">' + E.esc(this._error) + '</div>' : '') + this._popup(t, data) + html + '</div>';
     E.hydrate(content, this._hass, data.entryId);
+    for (var [box, top] of kept) if (top) content.querySelector(box).scrollTop = top;
   }
 
   _count(tab, data) {

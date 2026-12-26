@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.1 - 2026-12-26
+
+### Fixes
+- **Panel**: the message read, and the list next to it, stay where they were scrolled to when the panel refreshes. Opening a message no longer brings the list back to its top either.
+
 ## 1.15.0 - 2026-12-25
 
 ### Features
