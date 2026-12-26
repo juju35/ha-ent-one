@@ -1,5 +1,5 @@
 // The list of messages and the message read stay where they were scrolled to when the panel is drawn again (skipped
-// without Chromium); another message opens at its top.
+// without Chromium, but not in CI); another message opens at its top.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bundle } from "../scripts/bundle.mjs";
@@ -7,8 +7,13 @@ import { bundle } from "../scripts/bundle.mjs";
 let chromium;
 try {
   ({ chromium } = await import("playwright"));
-} catch {}
-const browser = await chromium?.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch(() => null);
+} catch (err) {
+  if (process.env.CI) throw err;
+}
+const browser = await chromium?.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch((err) => {
+  if (process.env.CI) throw err;
+  return null;
+});
 test.after(() => browser?.close());
 
 test("a redraw keeps the scroll of the list and of the message read", { skip: !browser && "no Chromium" }, async () => {
