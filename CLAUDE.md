@@ -77,6 +77,8 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - The modules share one scope once assembled (a classic script): keep top-level names unique across them. A new module
   must be listed in its `index.js`, in load order. Smaller frontend files (`ent-one-badge.js`, `ent-one-icons.js`)
   stay committed as they are.
+- The release adds a `.gz` next to each JavaScript file: Home Assistant serves it in the file's place. Replacing a file of an
+  installed release by hand means removing its `.gz` too.
 
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
