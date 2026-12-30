@@ -47,7 +47,7 @@ test("a redraw keeps the scroll of the list and of the message read", { skip: !b
     el._item = "two";
     el._render();
     await frames(3);
-    return { redrawn: !drawn.isConnected, again, other: tops() };
+    return { kept: drawn.isConnected, again, other: tops() };
   });
-  assert.deepEqual(out, { redrawn: true, again: [300, 500], other: [300, 0] });
+  assert.deepEqual(out, { kept: true, again: [300, 500], other: [300, 0] });
 });
