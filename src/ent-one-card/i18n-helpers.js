@@ -21,5 +21,6 @@ export var ENT_ONE_DEFAULTS = {
   show_empty: false,
   max_items: 5,
   illustration: true,
+  animations: true,
   illustration_theme: 'auto',
 };

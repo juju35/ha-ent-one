@@ -21,6 +21,7 @@ export var ENT_ONE_EDITOR_KEYS = {
   max_items: 'editor_max_items',
   language: 'editor_language',
   illustration: 'editor_illustration',
+  animations: 'editor_animations',
   illustration_theme: 'editor_illustration_theme',
 };
 
@@ -40,6 +41,7 @@ export function entOneEditorSchema(t) {
       name: '',
       schema: [
         bool('illustration'),
+        bool('animations'),
         { name: 'illustration_theme', selector: { select: { mode: 'dropdown', options: ['auto', 'day', 'night'].map((v) => ({ value: v, label: t['theme_' + v] })) } } },
       ],
     },
