@@ -446,7 +446,7 @@ export class EntOneCard extends HTMLElement {
     }
     if (this._compact()) this._setZoom?.(true);
     var section = { messages: 'messages', words: 'words', homework: 'homework' }[tab];
-    this._root.querySelector(`[data-section="${section}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    this._root.querySelector(`[data-section="${section}"]`)?.scrollIntoView({ block: 'nearest', behavior: this._config.animations === false ? 'auto' : 'smooth' });
   }
 
   _onClick(ev) {
